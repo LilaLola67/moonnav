@@ -34,3 +34,5 @@ jobs:
         run: moon run cmd/main --target ${{ matrix.target }}
       - name: Run application scenarios
         run: moon run cmd/scenarios --target ${{ matrix.target }}
+      - name: Run voxel example
+        run: moon run cmd/voxel --target ${{ matrix.target }}

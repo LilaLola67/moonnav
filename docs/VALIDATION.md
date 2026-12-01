@@ -1,6 +1,6 @@
 # 验证策略
 
-本文件区分当前可执行检查与最终验收计划。首个参赛版本的完整通过条件见 [ACCEPTANCE.md](ACCEPTANCE.md) 的 A01-A12、G01-G13；当前基础测试通过不能替代尚未实现的烘焙、多边形查询、数据读写和发布验证。
+本文件区分当前可执行检查与最终验收计划。首个参赛版本的完整通过条件见 [ACCEPTANCE.md](ACCEPTANCE.md) 的 A01-A12、G01-G13；当前表面与高度场测试通过不能替代完整烘焙、多边形查询、数据读写和发布验证。
 
 ## 当前可重复检查
 
@@ -13,6 +13,7 @@ moon build --target wasm-gc --deny-warn
 moon test --target wasm-gc --deny-warn
 moon run cmd/main --target wasm-gc
 moon run cmd/scenarios --target wasm-gc
+moon run cmd/voxel --target wasm-gc
 ```
 
 将目标替换为 `js` 或 `native` 可以验证相同公开接口。native 后端还需要对应平台的本机编译工具。
@@ -30,6 +31,7 @@ moon run cmd/scenarios --target wasm-gc
 - OBJ 正索引、相对索引、面引用及错误输入，网格面积、边界和包围盒。
 - 表面直线与缺口、分层和断开几何，走廊内简化及端点保持。
 - 单向和双向离网连接、投影失败、原始网格不变及转移路段标记。
+- 0.1.1 体素格裁剪、跨度合并/顺序独立性、向上坡度语义、叠层、低顶及身高变化、低障碍提升不传播、悬崖与台阶连接、负坐标、量化舍入、构建预算与快照独立性。
 
 三个应用场景包含行为断言，并在 CI 的三个后端运行，详见 [SCENARIOS.md](SCENARIOS.md)。
 

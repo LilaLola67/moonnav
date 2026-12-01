@@ -11,6 +11,8 @@ MoonNav 首个参赛版本参考上游的静态导航网格生成和运行时查
 
 当前实现是 MoonBit 原生表面导入和基础查询，不链接上游 C++ 代码，也不提供上游导航数据格式兼容性。当前 A* 在三角形中心图上搜索，并通过共享边中点生成连续路径，尚未移植 Detour 的完整多边形查询和漏斗算法。
 
+0.1.1 另提供修改后的 MoonBit 高度场/紧凑跨度流程，参考上游 `RecastRasterization.cpp`、`RecastFilter.cpp` 与 `Recast.cpp`。源文件中的 Copyright 2009-2010 及许可原文另保留于 [licenses/recast-source.txt](../licenses/recast-source.txt)，相关实现文件注明改写来源。存储、预算、水平格数、标记合并及边界判定差异见 [VOXELIZATION.md](VOXELIZATION.md)；尚未完成完整差分验证。
+
 后续移植将使用 MoonBit 的值类型、错误类型、集合和测试方式重写相关能力，并记录参考版本、实现范围及差异。涉及原代码的改写时保留上游来源与许可要求。
 
 ## 与通用寻路库的关系

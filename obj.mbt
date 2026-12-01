@@ -24,13 +24,10 @@ fn obj_words(line : StringView) -> Array[String] {
 }
 
 ///|
-/// Import triangulated Wavefront OBJ geometry. Supports positive/relative
-/// indices and v/vt/vn face references; rendering metadata is ignored.
-/// Non-triangular faces and unsupported geometry records are rejected.
-pub fn import_obj(
+fn parse_obj_geometry(
   source : String,
-  config : BuildConfig,
-) -> NavMesh raise NavError {
+  max_triangles : Int32,
+) -> (Array[Vec3], Array[Int32]) raise NavError {
   guard source.length() <= 16000000 else {
     raise InvalidMesh("OBJ input exceeds 16 million code units")
   }
@@ -45,6 +42,9 @@ pub fn import_obj(
     }
     match words[0] {
       "v" => {
+        guard vertices.length() < max_triangles * 3 else {
+          raise BudgetExceeded
+        }
         guard words.length() == 4 else {
           raise InvalidMesh(
             "OBJ line \{line_number}: expected three vertex coordinates",
@@ -62,6 +62,7 @@ pub fn import_obj(
         vertices.push(vec3(x, y, z))
       }
       "f" => {
+        guard indices.length() / 3 < max_triangles else { raise BudgetExceeded }
         guard words.length() == 4 else {
           raise InvalidMesh(
             "OBJ line \{line_number}: triangulate faces before importing",
@@ -101,5 +102,16 @@ pub fn import_obj(
         )
     }
   }
+  (vertices, indices)
+}
+
+///|
+/// Import a triangle surface from OBJ, with double-sided slope classification.
+/// For scene baking, voxelize_obj retains walls and roofs as solid geometry.
+pub fn import_obj(
+  source : String,
+  config : BuildConfig,
+) -> NavMesh raise NavError {
+  let (vertices, indices) = parse_obj_geometry(source, 16000000)
   build_navmesh(vertices, indices, config)
 }

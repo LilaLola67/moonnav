@@ -8,5 +8,11 @@ https://github.com/recastnavigation/recastnavigation
 
 Recast Navigation and Detour are distributed under the zlib license.
 Their original notice is preserved in licenses/recastnavigation.txt.
+The voxel rasterization, span union, filtering and compact-heightfield
+pipeline adapts algorithms from Recast v1.6.0, commit
+6dc1667f580357e8a2154c28b7867bea7e8ad3a7. These are altered MoonBit
+implementations with owned storage, resource limits and documented semantic
+differences. The original source-file notice (Copyright 2009-2010 Mikko
+Mononen) is also preserved in licenses/recast-source.txt.
 The current implementation does not link against the C++ libraries and
 does not claim binary compatibility or full feature parity with them.

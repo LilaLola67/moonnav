@@ -12,6 +12,8 @@ pub fn default_config() -> BuildConfig
 
 pub fn default_query_options() -> QueryOptions
 
+pub fn default_voxel_config() -> VoxelConfig
+
 pub fn distance(Vec3, Vec3) -> Double
 
 pub fn import_obj(String, BuildConfig) -> NavMesh raise NavError
@@ -21,6 +23,10 @@ pub fn squared_distance(Vec3, Vec3) -> Double
 pub fn triangle(Vec3, Vec3, Vec3) -> Triangle
 
 pub fn vec3(Double, Double, Double) -> Vec3
+
+pub fn voxelize(Array[Vec3], Array[Int32], VoxelConfig) -> VoxelHeightfield raise NavError
+
+pub fn voxelize_obj(String, VoxelConfig) -> VoxelHeightfield raise NavError
 
 // Errors
 #derive(@debug.Debug)
@@ -45,6 +51,23 @@ pub(all) struct BuildStats {
   walkable_triangles : Int32
   degenerate_triangles : Int32
   steep_triangles : Int32
+}
+
+#derive(@debug.Debug)
+pub struct CompactHeightfield {
+  // private fields
+}
+pub fn CompactHeightfield::info(Self) -> VoxelGridInfo
+pub fn CompactHeightfield::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
+pub fn CompactHeightfield::span_count(Self) -> Int32
+pub fn CompactHeightfield::spans(Self) -> Array[CompactSpan]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompactSpan {
+  x : Int32
+  z : Int32
+  floor : Int32
+  ceiling : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -125,6 +148,55 @@ pub(all) struct Vec3 {
   x : Double
   y : Double
   z : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoxelConfig {
+  cell_size : Double
+  cell_height : Double
+  agent_height : Double
+  max_climb : Double
+  max_slope_degrees : Double
+  max_cells : Int32
+  max_spans : Int32
+  max_triangles : Int32
+  max_work : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoxelGridInfo {
+  origin : Vec3
+  width : Int32
+  depth : Int32
+  cell_size : Double
+  cell_height : Double
+  walkable_height : Int32
+  climb_voxels : Int32
+}
+
+#derive(@debug.Debug)
+pub struct VoxelHeightfield {
+  // private fields
+}
+pub fn VoxelHeightfield::column(Self, Int32, Int32) -> Array[VoxelSpan] raise NavError
+pub fn VoxelHeightfield::compact(Self) -> CompactHeightfield raise NavError
+pub fn VoxelHeightfield::from_triangles(Array[Triangle], VoxelConfig) -> Self raise NavError
+pub fn VoxelHeightfield::info(Self) -> VoxelGridInfo
+pub fn VoxelHeightfield::stats(Self) -> VoxelStats
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoxelSpan {
+  min : Int32
+  max : Int32
+  walkable : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoxelStats {
+  input_triangles : Int32
+  degenerate_triangles : Int32
+  solid_spans : Int32
+  raster_tests : Int32
 }
 
 // Type aliases
