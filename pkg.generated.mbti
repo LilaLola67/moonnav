@@ -10,6 +10,8 @@ pub fn build_navmesh(Array[Vec3], Array[Int32], BuildConfig) -> NavMesh raise Na
 
 pub fn default_config() -> BuildConfig
 
+pub fn default_query_options() -> QueryOptions
+
 pub fn distance(Vec3, Vec3) -> Double
 
 pub fn squared_distance(Vec3, Vec3) -> Double
@@ -49,6 +51,7 @@ pub struct NavMesh {
 pub fn NavMesh::component_count(Self) -> Int32
 pub fn NavMesh::component_id(Self, Int32) -> Int32 raise NavError
 pub fn NavMesh::find_path(Self, Vec3, Vec3, Double) -> SurfacePath raise NavError
+pub fn NavMesh::find_path_with_options(Self, Vec3, Vec3, Double, QueryOptions) -> SurfacePath raise NavError
 pub fn NavMesh::from_triangles(Array[Triangle], BuildConfig) -> Self raise NavError
 pub fn NavMesh::is_reachable(Self, Int32, Int32) -> Bool raise NavError
 pub fn NavMesh::nearest_point(Self, Vec3, Double) -> NearestPoint? raise NavError
@@ -62,6 +65,12 @@ pub(all) struct NearestPoint {
   point : Vec3
   triangle_index : Int32
   distance : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct QueryOptions {
+  blocked_triangles : Array[Int32]
+  traversal_costs : Array[Double]
 }
 
 #derive(@debug.Debug)

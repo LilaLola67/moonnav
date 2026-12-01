@@ -16,6 +16,24 @@ pub fn NavMesh::find_path(
   goal : Vec3,
   projection_distance : Double,
 ) -> SurfacePath raise NavError {
+  self.find_path_with_options(
+    start,
+    goal,
+    projection_distance,
+    default_query_options(),
+  )
+}
+
+///|
+/// Block selected triangles and assign costs >= 1 without modifying the mesh.
+pub fn NavMesh::find_path_with_options(
+  self : NavMesh,
+  start : Vec3,
+  goal : Vec3,
+  projection_distance : Double,
+  options : QueryOptions,
+) -> SurfacePath raise NavError {
+  let blocked = self.validate_options(options)
   let first = match self.nearest_point(start, projection_distance) {
     Some(point) => point
     None => raise NoPath
@@ -25,6 +43,9 @@ pub fn NavMesh::find_path(
     None => raise NoPath
   }
   let count = self.cells.length()
+  guard !blocked[first.triangle_index] && !blocked[last.triangle_index] else {
+    raise NoPath
+  }
   guard self.components[first.triangle_index] ==
     self.components[last.triangle_index] else {
     raise NoPath
@@ -59,8 +80,15 @@ pub fn NavMesh::find_path(
     closed[current] = true
     for portal in self.links[current] {
       let next = portal.to
-      if !closed[next] {
-        let candidate = g[current] + distance(centers[current], centers[next])
+      if !closed[next] && !blocked[next] {
+        let multiplier = if options.traversal_costs.is_empty() {
+          1.0
+        } else {
+          (options.traversal_costs[current] + options.traversal_costs[next]) /
+          2.0
+        }
+        let candidate = g[current] +
+          distance(centers[current], centers[next]) * multiplier
         if candidate < g[next] {
           g[next] = candidate
           parents[next] = current
