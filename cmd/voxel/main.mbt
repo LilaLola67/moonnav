@@ -37,8 +37,14 @@ fn example() -> Unit raise {
   println(
     "Short agent (1.0), low ceiling: \{shorter.compact().span_count()} surviving spans",
   )
+  let regions = compact.build_regions(@nav.default_region_config(), [])
+  assert_true(regions.stats().regions > 0)
+  assert_true(regions.stats().eroded_spans > 0)
   println(
-    "Intermediate heightfield only; radius erosion and polygon generation are pending.",
+    "Radius erosion: \{regions.stats().eroded_spans} removed; watershed regions: \{regions.stats().regions}",
+  )
+  println(
+    "Intermediate regions only; contour and polygon generation are pending.",
   )
 }
 

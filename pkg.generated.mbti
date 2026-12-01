@@ -12,6 +12,8 @@ pub fn default_config() -> BuildConfig
 
 pub fn default_query_options() -> QueryOptions
 
+pub fn default_region_config() -> RegionConfig
+
 pub fn default_voxel_config() -> VoxelConfig
 
 pub fn distance(Vec3, Vec3) -> Double
@@ -57,6 +59,7 @@ pub(all) struct BuildStats {
 pub struct CompactHeightfield {
   // private fields
 }
+pub fn CompactHeightfield::build_regions(Self, RegionConfig, Array[Int32]) -> RegionField raise NavError
 pub fn CompactHeightfield::info(Self) -> VoxelGridInfo
 pub fn CompactHeightfield::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
 pub fn CompactHeightfield::span_count(Self) -> Int32
@@ -126,6 +129,36 @@ pub(all) struct OffMeshConnection {
 pub(all) struct QueryOptions {
   blocked_triangles : Array[Int32]
   traversal_costs : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegionConfig {
+  agent_radius : Double
+  min_region_area : Int32
+  merge_region_area : Int32
+  max_regions : Int32
+  max_work : Int32
+}
+
+#derive(@debug.Debug)
+pub struct RegionField {
+  // private fields
+}
+pub fn RegionField::area_ids(Self) -> Array[Int32]
+pub fn RegionField::config(Self) -> RegionConfig
+pub fn RegionField::distance_field(Self) -> Array[Int32]
+pub fn RegionField::info(Self) -> VoxelGridInfo
+pub fn RegionField::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
+pub fn RegionField::region_ids(Self) -> Array[Int32]
+pub fn RegionField::spans(Self) -> Array[CompactSpan]
+pub fn RegionField::stats(Self) -> RegionStats
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegionStats {
+  input_spans : Int32
+  eroded_spans : Int32
+  removed_island_spans : Int32
+  regions : Int32
 }
 
 #derive(@debug.Debug)
