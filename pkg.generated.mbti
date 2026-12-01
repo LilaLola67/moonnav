@@ -46,8 +46,11 @@ pub(all) struct BuildStats {
 pub struct NavMesh {
   // private fields
 }
+pub fn NavMesh::component_count(Self) -> Int32
+pub fn NavMesh::component_id(Self, Int32) -> Int32 raise NavError
 pub fn NavMesh::find_path(Self, Vec3, Vec3, Double) -> SurfacePath raise NavError
 pub fn NavMesh::from_triangles(Array[Triangle], BuildConfig) -> Self raise NavError
+pub fn NavMesh::is_reachable(Self, Int32, Int32) -> Bool raise NavError
 pub fn NavMesh::nearest_point(Self, Vec3, Double) -> NearestPoint? raise NavError
 pub fn NavMesh::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
 pub fn NavMesh::stats(Self) -> BuildStats

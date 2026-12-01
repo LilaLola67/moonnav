@@ -106,6 +106,7 @@ pub fn build_navmesh(
   {
     cells,
     links,
+    components: component_labels(links),
     stats: {
       input_triangles: indices.length() / 3,
       walkable_triangles: cells.length(),

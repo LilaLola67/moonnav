@@ -25,6 +25,10 @@ pub fn NavMesh::find_path(
     None => raise NoPath
   }
   let count = self.cells.length()
+  guard self.components[first.triangle_index] ==
+    self.components[last.triangle_index] else {
+    raise NoPath
+  }
   let g = Array::make(count, 1.0e300)
   let parents = Array::make(count, -1)
   let opened = Array::make(count, false)

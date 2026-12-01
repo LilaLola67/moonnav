@@ -71,6 +71,7 @@ pub struct NavMesh {
   priv cells : Array[Triangle]
   priv links : Array[Array[Portal]]
   priv stats : BuildStats
+  priv components : Array[Int32]
 }
 
 ///|
