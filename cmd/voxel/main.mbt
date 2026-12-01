@@ -43,8 +43,14 @@ fn example() -> Unit raise {
   println(
     "Radius erosion: \{regions.stats().eroded_spans} removed; watershed regions: \{regions.stats().regions}",
   )
+  let mesh = regions.build_mesh(@nav.default_poly_config())
+  assert_eq(mesh.polygon_count(), 1)
+  assert_eq(mesh.contours().length(), 1)
   println(
-    "Intermediate regions only; contour and polygon generation are pending.",
+    "Convex polygons: \{mesh.polygon_count()}; contours: \{mesh.contours().length()}",
+  )
+  println(
+    "Grid polygon mesh; source detail sampling and polygon queries are pending.",
   )
 }
 

@@ -10,6 +10,8 @@ pub fn build_navmesh(Array[Vec3], Array[Int32], BuildConfig) -> NavMesh raise Na
 
 pub fn default_config() -> BuildConfig
 
+pub fn default_poly_config() -> PolyConfig
+
 pub fn default_query_options() -> QueryOptions
 
 pub fn default_region_config() -> RegionConfig
@@ -90,6 +92,14 @@ pub(all) struct MeshDiagnostics {
 }
 
 #derive(@debug.Debug)
+pub(all) struct NavContour {
+  vertices : Array[Vec3]
+  region : Int32
+  area : Int32
+  hole : Bool
+}
+
+#derive(@debug.Debug)
 pub struct NavMesh {
   // private fields
 }
@@ -110,6 +120,14 @@ pub fn NavMesh::triangle_count(Self) -> Int32
 pub fn NavMesh::triangles(Self) -> Array[Triangle]
 pub fn NavMesh::with_connections(Self, Array[OffMeshConnection]) -> Self raise NavError
 
+#derive(@debug.Debug)
+pub(all) struct NavPolygon {
+  vertices : Array[Vec3]
+  region : Int32
+  area : Int32
+  span_indices : Array[Int32]
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct NearestPoint {
   point : Vec3
@@ -124,6 +142,26 @@ pub(all) struct OffMeshConnection {
   max_snap_distance : Double
   bidirectional : Bool
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PolyConfig {
+  contour_max_error : Double
+  max_vertices_per_polygon : Int32
+  max_polygons : Int32
+  max_work : Int32
+}
+
+#derive(@debug.Debug)
+pub struct PolygonNavMesh {
+  // private fields
+}
+pub fn PolygonNavMesh::config(Self) -> PolyConfig
+pub fn PolygonNavMesh::contours(Self) -> Array[NavContour]
+pub fn PolygonNavMesh::detail_triangles(Self, Int32) -> Array[Triangle] raise NavError
+pub fn PolygonNavMesh::info(Self) -> VoxelGridInfo
+pub fn PolygonNavMesh::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
+pub fn PolygonNavMesh::polygon_count(Self) -> Int32
+pub fn PolygonNavMesh::polygons(Self) -> Array[NavPolygon]
 
 #derive(@debug.Debug)
 pub(all) struct QueryOptions {
@@ -145,6 +183,7 @@ pub struct RegionField {
   // private fields
 }
 pub fn RegionField::area_ids(Self) -> Array[Int32]
+pub fn RegionField::build_mesh(Self, PolyConfig) -> PolygonNavMesh raise NavError
 pub fn RegionField::config(Self) -> RegionConfig
 pub fn RegionField::distance_field(Self) -> Array[Int32]
 pub fn RegionField::info(Self) -> VoxelGridInfo
