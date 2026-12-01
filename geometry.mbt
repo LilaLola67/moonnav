@@ -54,48 +54,40 @@ fn centroid(t : Triangle) -> Vec3 {
 }
 
 ///|
-// Closest point by the vertex, edge and face Voronoi regions of a triangle.
+fn closest_on_edge(a : Vec3, b : Vec3, p : Vec3) -> Vec3 {
+  let edge = sub(b, a)
+  let parameter = dot(sub(p, a), edge) / dot(edge, edge)
+  if parameter <= 0 {
+    a
+  } else if parameter >= 1 {
+    b
+  } else {
+    lerp(a, b, parameter)
+  }
+}
+
+///|
+// Project onto the plane; outside the face, minimize over its three edges.
+// Accepted triangles have a nonzero normal and nonzero edge lengths.
 fn closest_point(t : Triangle, p : Vec3) -> Vec3 {
-  let ab = sub(t.b, t.a)
-  let ac = sub(t.c, t.a)
-  let ap = sub(p, t.a)
-  let d1 = dot(ab, ap)
-  let d2 = dot(ac, ap)
-  if d1 <= 0.0 && d2 <= 0.0 {
-    return t.a
-  }
-  let bp = sub(p, t.b)
-  let d3 = dot(ab, bp)
-  let d4 = dot(ac, bp)
-  if d3 >= 0.0 && d4 <= d3 {
-    return t.b
-  }
-  let vc = d1 * d4 - d3 * d2
-  if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
-    return lerp(t.a, t.b, d1 / (d1 - d3))
-  }
-  let cp = sub(p, t.c)
-  let d5 = dot(ab, cp)
-  let d6 = dot(ac, cp)
-  if d6 >= 0.0 && d5 <= d6 {
-    return t.c
-  }
-  let vb = d5 * d2 - d1 * d6
-  if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
-    return lerp(t.a, t.c, d2 / (d2 - d6))
-  }
-  let va = d3 * d6 - d5 * d4
-  if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
-    return lerp(t.b, t.c, (d4 - d3) / (d4 - d3 + (d5 - d6)))
-  }
-  let inv = 1.0 / (va + vb + vc)
-  let v = vb * inv
-  let w = vc * inv
-  vec3(
-    t.a.x + ab.x * v + ac.x * w,
-    t.a.y + ab.y * v + ac.y * w,
-    t.a.z + ab.z * v + ac.z * w,
+  let normal = cross(sub(t.b, t.a), sub(t.c, t.a))
+  let offset = dot(sub(p, t.a), normal) / dot(normal, normal)
+  let projected = vec3(
+    p.x - normal.x * offset,
+    p.y - normal.y * offset,
+    p.z - normal.z * offset,
   )
+  let weights = barycentric(t, projected)
+  if weights[0] >= 0 && weights[1] >= 0 && weights[2] >= 0 {
+    return projected
+  }
+  let mut best = closest_on_edge(t.a, t.b, p)
+  for candidate in [closest_on_edge(t.b, t.c, p), closest_on_edge(t.c, t.a, p)] {
+    if squared_distance(candidate, p) < squared_distance(best, p) {
+      best = candidate
+    }
+  }
+  best
 }
 
 ///|

@@ -3,12 +3,12 @@ fn barycentric(t : Triangle, p : Vec3) -> Array[Double] {
   let ab = sub(t.b, t.a)
   let ac = sub(t.c, t.a)
   let ap = sub(p, t.a)
-  let aa = dot(ab, ab)
-  let bb = dot(ac, ac)
-  let abac = dot(ab, ac)
-  let denominator = aa * bb - abac * abac
-  let v = (bb * dot(ap, ab) - abac * dot(ap, ac)) / denominator
-  let w = (aa * dot(ap, ac) - abac * dot(ap, ab)) / denominator
+  // Squared cross-product magnitude avoids subtracting nearly equal large
+  // dot products for long, narrow triangles.
+  let normal = cross(ab, ac)
+  let denominator = dot(normal, normal)
+  let v = dot(cross(ap, ac), normal) / denominator
+  let w = dot(cross(ab, ap), normal) / denominator
   [1.0 - v - w, v, w]
 }
 
