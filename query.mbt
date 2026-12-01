@@ -33,6 +33,23 @@ pub fn NavMesh::find_path_with_options(
   projection_distance : Double,
   options : QueryOptions,
 ) -> SurfacePath raise NavError {
+  self.find_path_limited(start, goal, projection_distance, options, 1000000)
+}
+
+///|
+/// Bound expanded nodes independently from reachability; a budget failure is
+/// reported separately from NoPath. Uses a deterministic binary priority queue.
+pub fn NavMesh::find_path_limited(
+  self : NavMesh,
+  start : Vec3,
+  goal : Vec3,
+  projection_distance : Double,
+  options : QueryOptions,
+  max_expansions : Int32,
+) -> SurfacePath raise NavError {
+  guard max_expansions > 0 else {
+    raise InvalidQuery("Expansion budget must be positive")
+  }
   let blocked = self.validate_options(options)
   let first = match self.nearest_point(start, projection_distance) {
     Some(point) => point
@@ -52,27 +69,28 @@ pub fn NavMesh::find_path_with_options(
   }
   let g = Array::make(count, 1.0e300)
   let parents = Array::make(count, -1)
-  let opened = Array::make(count, false)
   let closed = Array::make(count, false)
   let centers = self.cells.map(centroid)
   g[first.triangle_index] = 0.0
-  opened[first.triangle_index] = true
+  let open : Array[OpenNode] = []
+  heap_push(open, {
+    node: first.triangle_index,
+    cost: 0.0,
+    score: distance(centers[first.triangle_index], centers[last.triangle_index]),
+  })
+  let mut expanded = 0
   let mut reached = false
   while true {
-    let mut current = -1
-    let mut lowest = 1.0e300
-    for i = 0; i < count; i = i + 1 {
-      if opened[i] && !closed[i] {
-        let score = g[i] + distance(centers[i], centers[last.triangle_index])
-        if score < lowest {
-          current = i
-          lowest = score
-        }
-      }
+    let entry = match heap_pop(open) {
+      Some(entry) => entry
+      None => break
     }
-    if current < 0 {
-      break
+    let current = entry.node
+    if closed[current] || entry.cost != g[current] {
+      continue
     }
+    guard expanded < max_expansions else { raise BudgetExceeded }
+    expanded = expanded + 1
     if current == last.triangle_index {
       reached = true
       break
@@ -92,7 +110,12 @@ pub fn NavMesh::find_path_with_options(
         if candidate < g[next] {
           g[next] = candidate
           parents[next] = current
-          opened[next] = true
+          heap_push(open, {
+            node: next,
+            cost: candidate,
+            score: candidate +
+            distance(centers[next], centers[last.triangle_index]),
+          })
         }
       }
     }

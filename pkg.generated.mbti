@@ -27,6 +27,7 @@ pub(all) suberror NavError {
   InvalidMesh(String)
   InvalidQuery(String)
   NoPath
+  BudgetExceeded
 }
 
 // Types and methods
@@ -51,6 +52,7 @@ pub struct NavMesh {
 pub fn NavMesh::component_count(Self) -> Int32
 pub fn NavMesh::component_id(Self, Int32) -> Int32 raise NavError
 pub fn NavMesh::find_path(Self, Vec3, Vec3, Double) -> SurfacePath raise NavError
+pub fn NavMesh::find_path_limited(Self, Vec3, Vec3, Double, QueryOptions, Int32) -> SurfacePath raise NavError
 pub fn NavMesh::find_path_with_options(Self, Vec3, Vec3, Double, QueryOptions) -> SurfacePath raise NavError
 pub fn NavMesh::from_triangles(Array[Triangle], BuildConfig) -> Self raise NavError
 pub fn NavMesh::is_reachable(Self, Int32, Int32) -> Bool raise NavError

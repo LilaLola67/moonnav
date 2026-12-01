@@ -54,6 +54,7 @@ pub(all) suberror NavError {
   InvalidMesh(String)
   InvalidQuery(String)
   NoPath
+  BudgetExceeded
 }
 
 ///|
