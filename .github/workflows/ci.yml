@@ -32,3 +32,5 @@ jobs:
         run: moon test --target ${{ matrix.target }} --deny-warn
       - name: Run example
         run: moon run cmd/main --target ${{ matrix.target }}
+      - name: Run application scenarios
+        run: moon run cmd/scenarios --target ${{ matrix.target }}

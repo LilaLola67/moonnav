@@ -18,15 +18,18 @@ MoonNav 面向游戏、三维编辑器和仿真程序，计划提供从场景几
   -> 经过共享边中点的连续表面路径
 ```
 
-这是一份开发中的初始实现，尚未达到 Recast/Detour 的完整功能或二进制兼容性。目前路径跟随三角形走廊和共享边中点，保证路径位于输入表面；它不是全局最短曲面路径，也尚未进行漏斗平滑。
+当前版本尚未达到 Recast/Detour 的完整功能或二进制兼容性。普通路径跟随三角形走廊和共享边中点，可用 `simplify_path` 在原走廊内按表面可见性缩短折线；它不是全局最短曲面路径，也不是 Detour 漏斗算法。离网连接通过独立路段标记表示，不把跨平台间隙视为可行走表面。
 
 | 能力 | 状态 |
 | --- | --- |
 | 索引网格及三角形集合导入、顶点焊接 | 已实现 |
 | 坡度过滤、退化过滤、共享边连接与拓扑错误检查 | 已实现 |
 | 三维最近点投影、A* 走廊和连续表面路径 | 已实现 |
+| 查询封路与代价配置、优先队列和查询预算 | 已实现 |
+| 三角化 OBJ 导入、网格诊断、连通性查询 | 已实现 |
+| 表面直线检测、走廊内路径简化、单向和双向离网连接 | 已实现 |
 | 体素化、净空过滤、角色半径侵蚀、区域和轮廓生成 | 计划中 |
-| 多边形导航网格、漏斗平滑、离网连接、瓦片数据 | 计划中 |
+| 多边形导航网格、漏斗平滑、瓦片数据 | 计划中 |
 | 动态障碍、局部更新、群体导航和交互调试工具 | 计划中 |
 
 ## 环境与运行
@@ -39,9 +42,12 @@ cd moonnav
 moon check --target wasm-gc --deny-warn
 moon test --target wasm-gc --deny-warn
 moon run cmd/main --target wasm-gc
+moon run cmd/scenarios --target wasm-gc
 ```
 
 示例在一个中心方块缺失的 3 x 3 地面上查找路径，输出可行走三角形数量、走廊长度及路径坐标。路径需要绕开中心缺口。
+
+`cmd/scenarios` 演示游戏封路重规划、编辑器 OBJ 导入与诊断、仿真平台单向转移，包含可自动验证的结果断言。完整输入、处理过程和输出用途见[应用场景](docs/SCENARIOS.md)。
 
 当前通过源码运行；mooncakes.io 包发布尚未进行。计划使用模块名 `LilaLola67/moonnav`。
 
@@ -67,6 +73,8 @@ let path = mesh.find_path(
 
 将根包导入为 `@nav` 后，可以使用 `build_navmesh`、`NavMesh::from_triangles`、`nearest_point` 和 `find_path`。这些入口通过 `NavError` 返回无效输入、错误拓扑和不可达等情况。
 
+扩展入口包括 `import_obj`、`diagnostics`、`find_path_with_options`、`find_path_limited`、`has_surface_line`、`simplify_path` 和 `with_connections`。完整签名见 [公开接口](pkg.generated.mbti)，组合调用见 [场景代码](cmd/scenarios/main.mbt)。查询预算耗尽返回 `BudgetExceeded`；带离网连接的路径不能直接传给表面路径简化器。
+
 ### 当前几何约定
 
 - 使用 Y 向上的三维坐标，所有距离沿用输入的世界单位。
@@ -88,6 +96,8 @@ moon info
 ```
 
 回归测试覆盖共享边连接、断开表面、叠层楼面、最近点投影、坡度过滤、顶点焊接、错误拓扑和绕洞路径；绕洞用例还对路径段采样，检查路径持续位于可行走表面。CI 配置包含 wasm-gc、JavaScript 和 native 后端的检查、构建、测试及示例运行。
+
+新增测试覆盖连通分量、封路重规划、区域代价、优先队列、预算耗尽、OBJ 错误输入、诊断指标、表面直线检测、路径简化与离网连接方向性。
 
 - [开发路线](docs/ROADMAP.md)
 - [验证策略](docs/VALIDATION.md)

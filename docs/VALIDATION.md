@@ -10,6 +10,7 @@ moon check --target wasm-gc --deny-warn
 moon build --target wasm-gc --deny-warn
 moon test --target wasm-gc --deny-warn
 moon run cmd/main --target wasm-gc
+moon run cmd/scenarios --target wasm-gc
 ```
 
 将目标替换为 `js` 或 `native` 可以验证相同公开接口。native 后端还需要对应平台的本机编译工具。
@@ -22,6 +23,13 @@ moon run cmd/main --target wasm-gc
 - 重复三角形与非流形边的错误返回。
 - 起终点相同、同一三角形内查询、跨单元路径和坡面连接。
 - 绕洞路径的端点、长度与连续表面约束：对每段路径采样，并验证采样点仍可投影到极近的导航表面。
+- 封路重规划、区域代价选择、连通分量与有向可达性。
+- 优先队列稳定次序、过期条目、查询预算耗尽和错误参数。
+- OBJ 正索引、相对索引、面引用及错误输入，网格面积、边界和包围盒。
+- 表面直线与缺口、分层和断开几何，走廊内简化及端点保持。
+- 单向和双向离网连接、投影失败、原始网格不变及转移路段标记。
+
+三个应用场景包含行为断言，并在 CI 的三个后端运行，详见 [SCENARIOS.md](SCENARIOS.md)。
 
 ## 后续上游对照
 
