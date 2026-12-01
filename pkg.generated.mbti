@@ -78,6 +78,7 @@ pub fn NavMesh::has_surface_line(Self, Vec3, Vec3, Double) -> Bool raise NavErro
 pub fn NavMesh::is_reachable(Self, Int32, Int32) -> Bool raise NavError
 pub fn NavMesh::nearest_point(Self, Vec3, Double) -> NearestPoint? raise NavError
 pub fn NavMesh::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
+pub fn NavMesh::simplify_path(Self, SurfacePath, Double) -> SurfacePath raise NavError
 pub fn NavMesh::stats(Self) -> BuildStats
 pub fn NavMesh::triangle_count(Self) -> Int32
 pub fn NavMesh::triangles(Self) -> Array[Triangle]
