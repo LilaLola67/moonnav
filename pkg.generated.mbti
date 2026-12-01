@@ -14,6 +14,8 @@ pub fn default_query_options() -> QueryOptions
 
 pub fn distance(Vec3, Vec3) -> Double
 
+pub fn import_obj(String, BuildConfig) -> NavMesh raise NavError
+
 pub fn squared_distance(Vec3, Vec3) -> Double
 
 pub fn triangle(Vec3, Vec3, Vec3) -> Triangle
