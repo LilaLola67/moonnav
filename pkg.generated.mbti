@@ -82,12 +82,21 @@ pub fn NavMesh::simplify_path(Self, SurfacePath, Double) -> SurfacePath raise Na
 pub fn NavMesh::stats(Self) -> BuildStats
 pub fn NavMesh::triangle_count(Self) -> Int32
 pub fn NavMesh::triangles(Self) -> Array[Triangle]
+pub fn NavMesh::with_connections(Self, Array[OffMeshConnection]) -> Self raise NavError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct NearestPoint {
   point : Vec3
   triangle_index : Int32
   distance : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct OffMeshConnection {
+  start : Vec3
+  end : Vec3
+  max_snap_distance : Double
+  bidirectional : Bool
 }
 
 #derive(@debug.Debug)
@@ -101,6 +110,7 @@ pub(all) struct SurfacePath {
   triangle_indices : Array[Int32]
   points : Array[Vec3]
   length : Double
+  off_mesh_segments : Array[Int32]
 }
 
 #derive(Eq, @debug.Debug)

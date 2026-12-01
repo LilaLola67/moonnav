@@ -6,6 +6,11 @@ pub fn NavMesh::simplify_path(
   path : SurfacePath,
   tolerance : Double,
 ) -> SurfacePath raise NavError {
+  guard path.off_mesh_segments.is_empty() else {
+    raise InvalidQuery(
+      "Off-mesh paths require connection-aware movement and cannot be simplified",
+    )
+  }
   guard finite(tolerance) && tolerance >= 0.0 && tolerance <= 1.0 else {
     raise InvalidQuery("Simplification tolerance must be in [0, 1]")
   }
@@ -58,5 +63,10 @@ pub fn NavMesh::simplify_path(
   for j = 1; j < points.length(); j = j + 1 {
     length = length + distance(points[j - 1], points[j])
   }
-  { triangle_indices: path.triangle_indices.copy(), points, length, }
+  {
+    triangle_indices: path.triangle_indices.copy(),
+    points,
+    length,
+    off_mesh_segments: [],
+  }
 }

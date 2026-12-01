@@ -26,7 +26,11 @@ pub fn NavMesh::diagnostics(self : NavMesh) -> MeshDiagnostics {
     let t = self.cells[i]
     let normal = cross(sub(t.b, t.a), sub(t.c, t.a))
     area = area + dot(normal, normal).sqrt() / 2.0
-    shared = shared + self.links[i].length()
+    for edge in self.links[i] {
+      if !edge.off_mesh {
+        shared = shared + 1
+      }
+    }
     for p in [t.a, t.b, t.c] {
       bounds = match bounds {
         None => Some({ min: p, max: p, })

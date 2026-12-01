@@ -63,6 +63,7 @@ priv struct Portal {
   to : Int32
   a : Vec3
   b : Vec3
+  off_mesh : Bool
 }
 
 ///|
@@ -90,6 +91,7 @@ pub(all) struct SurfacePath {
   triangle_indices : Array[Int32]
   points : Array[Vec3]
   length : Double
+  off_mesh_segments : Array[Int32]
 }
 
 ///|

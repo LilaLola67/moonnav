@@ -96,8 +96,18 @@ pub fn build_navmesh(
           guard !links[other].iter().any(p => p.to == cell) else {
             raise InvalidMesh("Duplicate triangles share more than one edge")
           }
-          links[cell].push({ to: other, a: canonical[a], b: canonical[b], })
-          links[other].push({ to: cell, a: canonical[a], b: canonical[b], })
+          links[cell].push({
+            to: other,
+            a: canonical[a],
+            b: canonical[b],
+            off_mesh: false,
+          })
+          links[other].push({
+            to: cell,
+            a: canonical[a],
+            b: canonical[b],
+            off_mesh: false,
+          })
           owners.set(key, (other, true))
         }
       }

@@ -43,6 +43,7 @@ test "smoothing validates untrusted corridor indices" {
     triangle_indices: [-1],
     points: [v(0, 0, 0)],
     length: 0,
+    off_mesh_segments: [],
   }
   assert_true(fails(() => square().simplify_path(invalid, 0.0000001)))
 }

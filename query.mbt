@@ -69,6 +69,7 @@ pub fn NavMesh::find_path_limited(
   }
   let g = Array::make(count, 1.0e300)
   let parents = Array::make(count, -1)
+  let parent_portals : Array[Portal?] = Array::make(count, None)
   let closed = Array::make(count, false)
   let centers = self.cells.map(centroid)
   g[first.triangle_index] = 0.0
@@ -105,11 +106,18 @@ pub fn NavMesh::find_path_limited(
           (options.traversal_costs[current] + options.traversal_costs[next]) /
           2.0
         }
-        let candidate = g[current] +
-          distance(centers[current], centers[next]) * multiplier
+        let edge_length = if portal.off_mesh {
+          distance(centers[current], portal.a) +
+          distance(portal.a, portal.b) +
+          distance(portal.b, centers[next])
+        } else {
+          distance(centers[current], centers[next])
+        }
+        let candidate = g[current] + edge_length * multiplier
         if candidate < g[next] {
           g[next] = candidate
           parents[next] = current
+          parent_portals[next] = Some(portal)
           heap_push(open, {
             node: next,
             cost: candidate,
@@ -132,17 +140,21 @@ pub fn NavMesh::find_path_limited(
     corridor.push(reverse[i])
   }
   let points : Array[Vec3] = []
+  let off_mesh_segments : Array[Int32] = []
   append_distinct(points, first.point)
   for i = 0; i + 1 < corridor.length(); i = i + 1 {
-    let mut crossing : Vec3? = None
-    for portal in self.links[corridor[i]] {
-      if portal.to == corridor[i + 1] {
-        crossing = Some(lerp(portal.a, portal.b, 0.5))
-        break
-      }
-    }
-    match crossing {
-      Some(point) => append_distinct(points, point)
+    match parent_portals[corridor[i + 1]] {
+      Some(portal) =>
+        if portal.off_mesh {
+          append_distinct(points, portal.a)
+          let segment = points.length() - 1
+          append_distinct(points, portal.b)
+          if points.length() - 1 > segment {
+            off_mesh_segments.push(segment)
+          }
+        } else {
+          append_distinct(points, lerp(portal.a, portal.b, 0.5))
+        }
       None => raise InvalidMesh("The path corridor has no shared-edge portal")
     }
   }
@@ -151,5 +163,5 @@ pub fn NavMesh::find_path_limited(
   for i = 1; i < points.length(); i = i + 1 {
     length = length + distance(points[i - 1], points[i])
   }
-  { triangle_indices: corridor, points, length, }
+  { triangle_indices: corridor, points, length, off_mesh_segments, }
 }
