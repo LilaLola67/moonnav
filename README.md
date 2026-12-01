@@ -1,0 +1,98 @@
+# MoonNav
+
+**MoonBit 原生导航网格与表面路径查询库。**
+
+MoonNav 面向游戏、三维编辑器和仿真程序，计划提供从场景几何构建导航网格、查询路径、更新局部区域和驱动角色移动的可复用基础组件。项目参考 [Recast Navigation / Detour](https://github.com/recastnavigation/recastnavigation) 的功能分层，采用 MoonBit 原生类型、包结构和测试工具组织实现。
+
+## 当前进度
+
+当前已经实现一条可运行的基础流程：
+
+```text
+索引三角网格 / 三角形集合
+  -> 输入校验与顶点焊接
+  -> 退化三角形、陡坡过滤
+  -> 共享边邻接图
+  -> 最近表面点投影
+  -> A* 三角形走廊
+  -> 经过共享边中点的连续表面路径
+```
+
+这是一份开发中的初始实现，尚未达到 Recast/Detour 的完整功能或二进制兼容性。目前路径跟随三角形走廊和共享边中点，保证路径位于输入表面；它不是全局最短曲面路径，也尚未进行漏斗平滑。
+
+| 能力 | 状态 |
+| --- | --- |
+| 索引网格及三角形集合导入、顶点焊接 | 已实现 |
+| 坡度过滤、退化过滤、共享边连接与拓扑错误检查 | 已实现 |
+| 三维最近点投影、A* 走廊和连续表面路径 | 已实现 |
+| 体素化、净空过滤、角色半径侵蚀、区域和轮廓生成 | 计划中 |
+| 多边形导航网格、漏斗平滑、离网连接、瓦片数据 | 计划中 |
+| 动态障碍、局部更新、群体导航和交互调试工具 | 计划中 |
+
+## 环境与运行
+
+需要 **MoonBit 1.0.0-rc1 或更新版本**。当前开发基线为 `moonc v1.0.0-rc1+3c0520448`。库的算法不依赖 C/C++、JavaScript 库或系统导航服务。
+
+```sh
+git clone https://github.com/LilaLola67/moonnav.git
+cd moonnav
+moon check --target wasm-gc --deny-warn
+moon test --target wasm-gc --deny-warn
+moon run cmd/main --target wasm-gc
+```
+
+示例在一个中心方块缺失的 3 x 3 地面上查找路径，输出可行走三角形数量、走廊长度及路径坐标。路径需要绕开中心缺口。
+
+当前通过源码运行；mooncakes.io 包发布尚未进行。计划使用模块名 `LilaLola67/moonnav`。
+
+## 库接口
+
+```moonbit
+let mesh = @nav.build_navmesh(
+  [
+    @nav.vec3(0.0, 0.0, 0.0),
+    @nav.vec3(2.0, 0.0, 0.0),
+    @nav.vec3(2.0, 0.0, 2.0),
+    @nav.vec3(0.0, 0.0, 2.0),
+  ],
+  [0, 1, 2, 0, 2, 3],
+  @nav.default_config(),
+)
+let path = mesh.find_path(
+  @nav.vec3(0.2, 0.0, 0.2),
+  @nav.vec3(1.8, 0.0, 1.8),
+  0.1,
+)
+```
+
+将根包导入为 `@nav` 后，可以使用 `build_navmesh`、`NavMesh::from_triangles`、`nearest_point` 和 `find_path`。这些入口通过 `NavError` 返回无效输入、错误拓扑和不可达等情况。
+
+### 当前几何约定
+
+- 使用 Y 向上的三维坐标，所有距离沿用输入的世界单位。
+- 输入代表已知表面；当前导入器不判断封闭几何体内外，也不从碰撞体生成可行走区域。
+- 坡度判断忽略三角形绕序；顶点焊接使用可配置距离，默认 `0.000001`。
+- 只有完整共享边能够连接两个三角形；接触一个顶点不会建立连接。非流形边和重复三角形会被拒绝。
+- 尚未实现角色半径、头顶净空和跨台阶处理，初始示例中的查询按点代理处理。
+- 最近点投影具有显式距离上限；起终点分别投影到最近表面，不会自动寻找其他可达楼层。
+- 坐标范围为 `[-1e9, 1e9]`，输入必须是有限数值。焊接和查询目前使用简单线性扫描，尚未针对大型场景优化。
+
+## 开发与验证
+
+```sh
+moon fmt --check
+moon check --target wasm-gc --deny-warn
+moon build --target wasm-gc --deny-warn
+moon test --target wasm-gc --deny-warn
+moon info
+```
+
+回归测试覆盖共享边连接、断开表面、叠层楼面、最近点投影、坡度过滤、顶点焊接、错误拓扑和绕洞路径；绕洞用例还对路径段采样，检查路径持续位于可行走表面。CI 配置包含 wasm-gc、JavaScript 和 native 后端的检查、构建、测试及示例运行。
+
+- [开发路线](docs/ROADMAP.md)
+- [验证策略](docs/VALIDATION.md)
+- [参考与许可说明](docs/REFERENCES.md)
+
+## 许可证
+
+MoonNav 使用 [Apache-2.0](LICENSE) 许可证。参考项目及其 zlib 许可原文保留在 [NOTICE](NOTICE) 和 [licenses/recastnavigation.txt](licenses/recastnavigation.txt)。

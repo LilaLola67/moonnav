@@ -1,0 +1,12 @@
+MoonNav
+Copyright (c) 2026 LilaLola67
+
+MoonNav is an independent MoonBit implementation of navigation-mesh data
+structures and surface queries. Its planned navigation toolset is inspired
+by Recast Navigation and Detour:
+https://github.com/recastnavigation/recastnavigation
+
+Recast Navigation and Detour are distributed under the zlib license.
+Their original notice is preserved in licenses/recastnavigation.txt.
+The current implementation does not link against the C++ libraries and
+does not claim binary compatibility or full feature parity with them.

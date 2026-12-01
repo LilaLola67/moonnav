@@ -1,0 +1,16 @@
+.DS_Store
+_build/
+target/
+target
+.mooncakes/
+.moonagent/
+.env
+.env.*
+*.log
+*.zip
+*.pdf
+*.docx
+private/
+_private/
+.toolchains/
+.scratch/
