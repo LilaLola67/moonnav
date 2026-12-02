@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "LilaLola67/moonnav/validation/fixtures"
+
+import {
+  "LilaLola67/moonnav",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn all() -> Array[Fixture]
+
+pub fn floor(Double, Double, Double, Double, Double) -> Array[@moonnav.Triangle]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Fixture {
+  id : String
+  geometry : Array[@moonnav.Triangle]
+  config : @moonnav.BakeConfig
+  areas : Array[@moonnav.AreaBox]
+  connections : Array[@moonnav.OffMeshConnection]
+  queries : Array[Query]
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Query {
+  start : @moonnav.Vec3
+  goal : @moonnav.Vec3
+  projection : Double
+  blocked_area : Int32
+  area_cost : Double
+  expected : Bool
+}
+
+// Type aliases
+
+// Traits

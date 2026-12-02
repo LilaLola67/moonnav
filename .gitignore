@@ -15,3 +15,4 @@ _private/
 .toolchains/
 .scratch/
 viewer/generated/
+__pycache__/

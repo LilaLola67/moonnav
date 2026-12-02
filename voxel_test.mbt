@@ -411,3 +411,20 @@ test "span budget counts merged live intervals rather than raster submissions" {
   assert_eq(field.stats().solid_spans, 16)
   assert_eq(field.compact().span_count(), 4)
 }
+
+///|
+test "zero-area cell contact does not extend floors or provide ledge support" {
+  let geometry = voxel_floor(0)
+  // Expand the overall bounds while leaving this patch's x=4 boundary internal.
+  geometry.push(@moonnav.triangle(v(6, 0, 0), v(6, 0, 4), v(8, 0, 4)))
+  let field = @moonnav.VoxelHeightfield::from_triangles(
+    geometry,
+    voxel_config(),
+  )
+  let edge = field.column(4, 1)
+  assert_eq(edge.length(), 0)
+  assert_true(field.column(3, 1)[0].walkable)
+  for span in field.compact().spans() {
+    assert_true(span.x != 4)
+  }
+}

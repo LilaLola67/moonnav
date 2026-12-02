@@ -98,6 +98,19 @@ fn voxel_insert(
 }
 
 ///|
+// A nonvertical face touching a cell only along an edge has no surface in it.
+// Vertical source walls are handled separately and retain their solid spans.
+fn voxel_has_projected_area(polygon : Array[Vec3], cell_size : Double) -> Bool {
+  let mut twice_area = 0.0
+  for i = 1; i + 1 < polygon.length(); i = i + 1 {
+    let a = sub(polygon[i], polygon[0])
+    let b = sub(polygon[i + 1], polygon[0])
+    twice_area = twice_area + (a.x * b.z - a.z * b.x).abs()
+  }
+  twice_area > cell_size * cell_size * 1.0e-12
+}
+
+///|
 /// Rasterize all solid triangles, retaining upward walkable tops. The result
 /// is an intermediate heightfield, not a radius-eroded navigation mesh.
 pub fn voxelize(
@@ -248,6 +261,9 @@ pub fn voxelize(
           false,
         )
         if polygon.length() < 3 {
+          continue
+        }
+        if normal.y != 0 && !voxel_has_projected_area(polygon, grid.cell_size) {
           continue
         }
         let mut min_y = polygon[0].y

@@ -52,7 +52,7 @@
       "passed": true
     }
   ],
-  "semantic_sha256": "413863520e9e946c49930fc7b04363302a3f85b220a895fda3f0726d09275c73",
+  "semantic_sha256": "6ee333298a1609759f40fd7bb16f9422f3cd66c51b457b3e0a2fd01a722a891f",
   "checks": [
     "full data equality",
     "directed transfer",

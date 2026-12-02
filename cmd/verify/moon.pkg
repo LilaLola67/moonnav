@@ -1,0 +1,7 @@
+import {
+  "LilaLola67/moonnav" @nav,
+  "LilaLola67/moonnav/validation/fixtures",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
