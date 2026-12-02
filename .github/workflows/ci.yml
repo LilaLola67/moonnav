@@ -36,3 +36,5 @@ jobs:
         run: moon run cmd/scenarios --target ${{ matrix.target }}
       - name: Run voxel example
         run: moon run cmd/voxel --target ${{ matrix.target }}
+      - name: Run baked navigation example
+        run: moon run cmd/bake --target ${{ matrix.target }}

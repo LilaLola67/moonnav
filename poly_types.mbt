@@ -49,6 +49,8 @@ priv struct PolyPortal {
 ///|
 #derive(Debug)
 pub struct PolygonNavMesh {
+  priv bake_config : BakeConfig?
+  priv area_boxes : Array[AreaBox]
   priv field : RegionField
   priv config : PolyConfig
   priv polygons : Array[NavPolygon]

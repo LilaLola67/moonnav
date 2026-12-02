@@ -6,11 +6,23 @@ import {
 }
 
 // Values
+pub fn bake_navmesh(Array[Vec3], Array[Int32], BakeConfig, Array[AreaBox]) -> PolygonNavMesh raise NavError
+
+pub fn bake_obj(String, BakeConfig, Array[AreaBox]) -> PolygonNavMesh raise NavError
+
+pub fn bake_triangles(Array[Triangle], BakeConfig, Array[AreaBox]) -> PolygonNavMesh raise NavError
+
 pub fn build_navmesh(Array[Vec3], Array[Int32], BuildConfig) -> NavMesh raise NavError
+
+pub fn default_bake_config() -> BakeConfig
 
 pub fn default_config() -> BuildConfig
 
+pub fn default_detail_config() -> DetailConfig
+
 pub fn default_poly_config() -> PolyConfig
+
+pub fn default_polygon_query_options() -> PolygonQueryOptions
 
 pub fn default_query_options() -> QueryOptions
 
@@ -44,6 +56,21 @@ pub(all) suberror NavError {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct AreaBox {
+  min : Vec3
+  max : Vec3
+  area : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BakeConfig {
+  voxel : VoxelConfig
+  regions : RegionConfig
+  polygons : PolyConfig
+  detail : DetailConfig
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct BuildConfig {
   max_slope_degrees : Double
   weld_epsilon : Double
@@ -73,6 +100,14 @@ pub(all) struct CompactSpan {
   z : Int32
   floor : Int32
   ceiling : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DetailConfig {
+  sample_distance : Double
+  max_error : Double
+  max_triangles : Int32
+  max_work : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -121,6 +156,16 @@ pub fn NavMesh::triangles(Self) -> Array[Triangle]
 pub fn NavMesh::with_connections(Self, Array[OffMeshConnection]) -> Self raise NavError
 
 #derive(@debug.Debug)
+pub(all) struct NavPath {
+  polygon_indices : Array[Int32]
+  points : Array[Vec3]
+  off_mesh_segments : Array[Int32]
+  step_segments : Array[Int32]
+  length : Double
+  search_cost : Double
+}
+
+#derive(@debug.Debug)
 pub(all) struct NavPolygon {
   vertices : Array[Vec3]
   region : Int32
@@ -155,13 +200,35 @@ pub(all) struct PolyConfig {
 pub struct PolygonNavMesh {
   // private fields
 }
+pub fn PolygonNavMesh::bake_config(Self) -> BakeConfig?
 pub fn PolygonNavMesh::config(Self) -> PolyConfig
 pub fn PolygonNavMesh::contours(Self) -> Array[NavContour]
 pub fn PolygonNavMesh::detail_triangles(Self, Int32) -> Array[Triangle] raise NavError
+pub fn PolygonNavMesh::find_path(Self, Vec3, Vec3, Double) -> NavPath raise NavError
+pub fn PolygonNavMesh::find_path_with_options(Self, Vec3, Vec3, Double, PolygonQueryOptions) -> NavPath raise NavError
 pub fn PolygonNavMesh::info(Self) -> VoxelGridInfo
+pub fn PolygonNavMesh::is_reachable(Self, Int32, Int32) -> Bool raise NavError
+pub fn PolygonNavMesh::nearest_point(Self, Vec3, Double) -> PolygonPoint? raise NavError
 pub fn PolygonNavMesh::neighbor_indices(Self, Int32) -> Array[Int32] raise NavError
 pub fn PolygonNavMesh::polygon_count(Self) -> Int32
 pub fn PolygonNavMesh::polygons(Self) -> Array[NavPolygon]
+pub fn PolygonNavMesh::with_connections(Self, Array[OffMeshConnection]) -> Self raise NavError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PolygonPoint {
+  point : Vec3
+  polygon_index : Int32
+  distance : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct PolygonQueryOptions {
+  blocked_polygons : Array[Int32]
+  blocked_areas : Array[Int32]
+  area_costs : Array[Double]
+  max_expansions : Int32
+  max_work : Int32
+}
 
 #derive(@debug.Debug)
 pub(all) struct QueryOptions {

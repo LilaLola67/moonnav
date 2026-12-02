@@ -8,7 +8,9 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 
 ## 当前进度
 
-当前版本为 **0.1.3**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
+当前版本为 **0.1.4**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
+
+`bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。数据读写、可视化和最终验收对照仍在开发。
 
 静态场景体素化入口：
 
@@ -33,7 +35,7 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
   -> 经过共享边中点的连续表面路径
 ```
 
-当前版本尚未达到 Recast/Detour 的完整功能或二进制兼容性。普通路径跟随三角形走廊和共享边中点，可用 `simplify_path` 在原走廊内按表面可见性缩短折线；它不是全局最短曲面路径，也不是 Detour 漏斗算法。离网连接通过独立路段标记表示，不把跨平台间隙视为可行走表面。
+本库不声明 Recast/Detour 完整功能或二进制兼容。原有 `NavMesh` 表面入口使用三角形走廊和共享边中点，可按可见性简化；新的 `PolygonNavMesh` 烘焙入口使用多边形走廊、漏斗和细节高度恢复。两者均不承诺全局加权最短曲面路径。离网连接使用独立路段标记，不把跨平台间隙视为可行走表面。
 
 | 能力 | 状态 |
 | --- | --- |
@@ -46,7 +48,7 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 | 体素化、实体跨度合并、低障碍/悬崖/净空过滤、紧凑连接与预算 | 0.1.1 已实现，完整上游对照待完成 |
 | 角色半径侵蚀、距离场、分水岭区域与合并 | 0.1.2 已实现，完整上游对照待完成 |
 | 轮廓、洞与共线简化、凸多边形与部分共享边门户 | 0.1.3 已实现，完整场景验证待完成 |
-| 源几何细节网格、漏斗路径与表面高度恢复 | 本版本必交，待实现 |
+| 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，最终场景与上游对照待完成 |
 | 自有版本化数据读写、可视化查看器、上游对照与包发布 | 本版本必交，待完成 |
 | 动态障碍局部重建、流式瓦片、群体导航 | 后续扩展，不纳入本版本验收 |
 
@@ -62,6 +64,7 @@ moon test --target wasm-gc --deny-warn
 moon run cmd/main --target wasm-gc
 moon run cmd/scenarios --target wasm-gc
 moon run cmd/voxel --target wasm-gc
+moon run cmd/bake --target wasm-gc
 ```
 
 示例在一个中心方块缺失的 3 x 3 地面上查找路径，输出可行走三角形数量、走廊长度及路径坐标。路径需要绕开中心缺口。
@@ -75,28 +78,31 @@ moon run cmd/voxel --target wasm-gc
 ## 库接口
 
 ```moonbit
-let mesh = @nav.build_navmesh(
+let mesh = @nav.bake_navmesh(
   [
     @nav.vec3(0.0, 0.0, 0.0),
-    @nav.vec3(2.0, 0.0, 0.0),
-    @nav.vec3(2.0, 0.0, 2.0),
-    @nav.vec3(0.0, 0.0, 2.0),
+    @nav.vec3(0.0, 0.0, 8.0),
+    @nav.vec3(8.0, 0.0, 8.0),
+    @nav.vec3(8.0, 0.0, 0.0),
   ],
   [0, 1, 2, 0, 2, 3],
-  @nav.default_config(),
+  @nav.default_bake_config(),
+  [],
 )
 let path = mesh.find_path(
-  @nav.vec3(0.2, 0.0, 0.2),
-  @nav.vec3(1.8, 0.0, 1.8),
+  @nav.vec3(2.0, 0.0, 2.0),
+  @nav.vec3(6.0, 0.0, 6.0),
   0.1,
 )
 ```
 
-将根包导入为 `@nav` 后，可以使用 `build_navmesh`、`NavMesh::from_triangles`、`nearest_point` 和 `find_path`。这些入口通过 `NavError` 返回无效输入、错误拓扑和不可达等情况。
+将根包导入为 `@nav`，在允许 `raise NavError` 的上下文中运行。原有已知表面导入仍可使用 `build_navmesh` 和 `NavMesh::from_triangles`。这些入口均通过 `NavError` 返回无效输入、错误拓扑、预算和不可达等情况。
 
 扩展入口包括 `import_obj`、`diagnostics`、`find_path_with_options`、`find_path_limited`、`has_surface_line`、`simplify_path` 和 `with_connections`。完整签名见 [公开接口](pkg.generated.mbti)，组合调用见 [场景代码](cmd/scenarios/main.mbt)。查询预算耗尽返回 `BudgetExceeded`；带离网连接的路径不能直接传给表面路径简化器。
 
-### 当前几何约定
+### 原有表面导入约定
+
+以下约定描述 `build_navmesh`/`import_obj`；完整烘焙的角色尺寸、朝向及误差约定见[烘焙指南](docs/BAKING_AND_QUERIES.md)。
 
 - 使用 Y 向上的三维坐标，所有距离沿用输入的世界单位。
 - 输入代表已知表面；当前导入器不判断封闭几何体内外，也不从碰撞体生成可行走区域。

@@ -207,5 +207,14 @@ pub fn RegionField::build_mesh(
       })
     }
   }
-  { field: self, config, polygons, links, contours, details, }
+  {
+    bake_config: None,
+    area_boxes: [],
+    field: self,
+    config,
+    polygons,
+    links,
+    contours,
+    details,
+  }
 }

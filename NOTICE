@@ -14,5 +14,8 @@ pipeline adapts algorithms from Recast v1.6.0, commit
 implementations with owned storage, resource limits and documented semantic
 differences. The original source-file notice (Copyright 2009-2010 Mikko
 Mononen) is also preserved in licenses/recast-source.txt.
+The polygon portal funnel adapts the corresponding DetourNavMeshQuery.cpp
+algorithm under the same source notice; the MoonBit implementation uses
+explicit budgets and separate surface/step/off-mesh path reconstruction.
 The current implementation does not link against the C++ libraries and
 does not claim binary compatibility or full feature parity with them.
