@@ -1,6 +1,6 @@
 # 区域轮廓与凸多边形（0.1.3）
 
-`regions.build_mesh(default_poly_config())` 提取区域边界，并将保留的格单元分解为凸多边形。输出为 `PolygonNavMesh`，与原有三角表面 `NavMesh` 分开。0.1.3 提供网格和邻接检查入口；源场景细节采样、多边形漏斗查询在后续版本接入。
+`regions.build_mesh(default_poly_config())` 提取区域边界，并将保留的格单元分解为凸多边形。输出为 `PolygonNavMesh`，与原有三角表面 `NavMesh` 分开。低级入口提供网格和邻接检查；完整 `bake_*` 入口进一步接入源场景细节和漏斗查询，见 [完整烘焙](BAKING_AND_QUERIES.md)。
 
 ## 边界与洞
 
@@ -27,6 +27,6 @@
 
 `polygons()`、`contours()` 与 `detail_triangles(index)` 返回独立快照，包含的嵌套数组也不会暴露内部存储。`neighbor_indices(index)` 返回门户可到达的凸面编号。错误参数返回 `InvalidConfig`，预算不足返回 `BudgetExceeded`，越界查询返回 `InvalidQuery`。
 
-0.1.3 的初始细节三角形仅表示栅格顶面，不声明等价于原始坡面。最终烘焙接口还需加入源几何细节采样与高度恢复；[验收边界](ACCEPTANCE.md) A05/A06 尚未因此完成。
+低级格网格入口的默认细节三角形表示栅格顶面。完整 `bake_*` 入口使用原始几何采样并恢复路径高度；两种入口的高度来源须区分。
 
 `moon run cmd/voxel --target wasm-gc` 演示房间的高度场、半径侵蚀、分水岭和凸面生成。测试还覆盖洞、T 形部分共享边、叠层、接触角、简化误差、快照独立性和错误预算。

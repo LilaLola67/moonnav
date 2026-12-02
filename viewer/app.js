@@ -4,17 +4,21 @@ const ctx = canvas.getContext('2d');
 const worker = new Worker('./worker.js', { type: 'module' });
 const pending = new Map();
 let requestId = 0;
+let workerFailure = null;
 worker.onmessage = ({ data }) => {
   const resolve = pending.get(data.id);
   if (resolve) { pending.delete(data.id); resolve(data.result); }
 };
 worker.onerror = event => {
-  status(`无法加载导航核心：${event.message}。请先运行查看器构建脚本。`, true);
+  workerFailure = `无法加载导航核心：${event.message || '请检查模块 MIME 类型及浏览器支持'}。请先运行查看器构建脚本。`;
+  console.error(workerFailure);
+  status(workerFailure, true);
   busy(false);
-  for (const resolve of pending.values()) resolve({ ok: false, error: '导航核心未能加载。' });
+  for (const resolve of pending.values()) resolve({ ok: false, error: workerFailure });
   pending.clear();
 };
 function call(payload) {
+  if (workerFailure) return Promise.resolve({ ok: false, error: workerFailure });
   return new Promise(resolve => {
     const id = ++requestId;
     pending.set(id, resolve);
@@ -58,6 +62,7 @@ function updateStats() {
   $('stat-polygons').textContent = report?.polygons ?? '—';
   $('stat-regions').textContent = report ? `${report.regions} / ${report.holes}` : '—';
   $('stat-area').textContent = report ? `${report.surface_area.toFixed(1)} m²` : '—';
+  $('mesh-detail').textContent = report ? `地面连通块 ${report.components} · 边界投影周长 ${report.boundary_length.toFixed(1)} m` : '静态场景';
   $('stat-length').textContent = state.path ? `${state.path.length.toFixed(2)} m` : '—';
   $('stat-points').textContent = state.path ? `${state.path.polygon_indices.length} / ${state.path.points.length}` : '—';
   $('path-detail').textContent = state.path

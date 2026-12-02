@@ -225,6 +225,8 @@ pub(all) struct PolygonDiagnostics {
   detail_triangles : Int32
   directed_portals : Int32
   walkable_spans : Int32
+  components : Int32
+  boundary_length : Double
   surface_area : Double
   bounds : MeshBounds?
 }

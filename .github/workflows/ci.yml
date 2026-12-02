@@ -66,6 +66,8 @@ jobs:
         run: python3 scripts/build_viewer.py
       - name: Exercise viewer scene and data interfaces
         run: node scripts/check_viewer.mjs
+      - name: Check browser module HTTP delivery
+        run: python3 scripts/check_viewer_server.py
       - name: Check viewer JavaScript syntax
         run: |
           node --check viewer/app.js
@@ -94,3 +96,18 @@ jobs:
         with:
           name: reference-comparison
           path: _build/reference-report.json
+
+  package-consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hustcer/setup-moonbit@v1
+        with:
+          version: 1.0.0-rc1+3c0520448
+          core-version: 1.0.0-rc1+3c0520448
+      - name: Consume a fresh local package on three backends
+        run: python3 scripts/check_package.py --report _build/package-consumer.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-consumer
+          path: _build/package-consumer.json

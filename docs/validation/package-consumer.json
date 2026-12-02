@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "module": "LilaLola67/moonnav",
+  "version": "0.1.9",
+  "archive_sha256": "73bfb54a5e5865a4cbea6557634ac9c739e151e402fb2a03672a0c8715855a9a",
+  "archive_files": 132,
+  "excluded_private_and_instruction_files": true,
+  "source": "local moon package archive extracted into a fresh workspace",
+  "targets": [
+    {
+      "target": "wasm-gc",
+      "check": true,
+      "build": true,
+      "run": true
+    },
+    {
+      "target": "js",
+      "check": true,
+      "build": true,
+      "run": true
+    },
+    {
+      "target": "native",
+      "check": true,
+      "build": true,
+      "run": true
+    }
+  ],
+  "registry_publication": "deferred",
+  "registry_installation_test": "pending publication"
+}

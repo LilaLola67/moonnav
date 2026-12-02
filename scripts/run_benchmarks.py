@@ -20,7 +20,7 @@ CASES = ("build-10000", "build-100000", "query-1000", "query-10000")
 def source_hashes():
     files = [p for p in ROOT.glob("*.mbt") if not p.name.endswith(("_test.mbt", "_wbtest.mbt"))]
     files += [ROOT/"cmd/benchmark/main.mbt", ROOT/"validation/fixtures/fixtures.mbt"]
-    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in sorted(files)}
 
 
 def windows_monitor(pid):

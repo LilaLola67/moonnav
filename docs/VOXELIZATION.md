@@ -60,10 +60,10 @@ moon run cmd/voxel --target wasm-gc
 - 邻接只建立在四个水平相邻格之间，要求台阶差不超限、公共净空足够。数组保存符合条件的跨度索引，不把同一列不同楼层直接连接，也不保证与上游的紧凑引用编码兼容。
 - `column()`、`spans()` 和 `neighbor_indices()` 返回独立数组，修改快照不影响内部数据。
 
-## 对照状态与后续工作
+## 对照与完整管线
 
 算法参考 Recast v1.6.0 的栅格化、实体跨度合并、过滤和紧凑高度场流程，属于修改后的 MoonBit 实现，原始来源与许可见 [REFERENCES.md](REFERENCES.md)、[NOTICE](../NOTICE) 和 [源文件许可](../licenses/recast-source.txt)。
 
 当前与上游存在已知约定差异：水平格数向上取整、合并顶面的确定性记录、净空相等边界及不受上游位域限制的邻接数组。0.1.7 已完成固定场景的上游对照，结果及差异见 [上游验证](REFERENCE_VALIDATION.md)；不能据此宣称全部 Recast 功能或数值等价。最终验收仍按 [ACCEPTANCE.md](ACCEPTANCE.md) 执行。
 
-后续版本将从紧凑高度场继续实现半径侵蚀、距离场、分水岭、轮廓及多边形生成；当前场景示例只验证中间产物，不能替代最终角色路径验收。
+`build_regions` 和 `build_mesh` 可继续处理紧凑场；完整 `bake_*` 入口接入区域、凸面、源细节和路径查询。体素中间示例与最终 `cmd/scenarios` 场景各有独立断言，见 [验收对照表](ACCEPTANCE_REPORT.md)。

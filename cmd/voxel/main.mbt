@@ -50,7 +50,7 @@ fn example() -> Unit raise {
     "Convex polygons: \{mesh.polygon_count()}; contours: \{mesh.contours().length()}",
   )
   println(
-    "Grid polygon mesh; source detail sampling and polygon queries are pending.",
+    "Grid polygon mesh; run cmd/bake for source details and polygon queries.",
   )
 }
 

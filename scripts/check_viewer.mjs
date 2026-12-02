@@ -9,6 +9,8 @@ for (const scene of ['game', 'editor', 'simulation']) {
   const loaded = call({ action: 'scene', scene });
   assert.equal(loaded.ok, true, loaded.error);
   assert.ok(loaded.diagnostics.polygons > 0);
+  assert.ok(loaded.diagnostics.components > 0);
+  assert.ok(loaded.diagnostics.boundary_length > 0);
   const query = { action: 'query', start: loaded.start, goal: loaded.goal };
   const path = call(query);
   assert.equal(path.ok, true, path.error);
@@ -20,6 +22,7 @@ for (const scene of ['game', 'editor', 'simulation']) {
     assert.ok(reroute.path.polygon_indices.every(i => mesh.polygons[i].area !== 2));
   }
   if (scene === 'simulation') {
+    assert.equal(loaded.diagnostics.components, 2);
     assert.equal(path.path.off_mesh_segments.length, 1);
     assert.equal(call({ ...query, start: loaded.goal, goal: loaded.start }).ok, false);
   }

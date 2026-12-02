@@ -7,6 +7,11 @@
   --muted:#7b8799;
   --line:#e8edf4
 }
+.mesh-detail {
+  margin-top: 5px;
+  color: #8998ac;
+  font-size: 10px;
+}
 * {
   box-sizing:border-box
 }

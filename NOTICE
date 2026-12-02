@@ -2,7 +2,7 @@ MoonNav
 Copyright (c) 2026 LilaLola67
 
 MoonNav is an independent MoonBit implementation of navigation-mesh data
-structures and surface queries. Its planned navigation toolset is inspired
+structures and surface queries. Its navigation toolset is inspired
 by Recast Navigation and Detour:
 https://github.com/recastnavigation/recastnavigation
 
@@ -14,6 +14,8 @@ pipeline adapts algorithms from Recast v1.6.0, commit
 implementations with owned storage, resource limits and documented semantic
 differences. The original source-file notice (Copyright 2009-2010 Mikko
 Mononen) is also preserved in licenses/recast-source.txt.
+The distance/erosion and watershed pipeline adapts algorithms from
+RecastArea.cpp and RecastRegion.cpp under the same source notice.
 The polygon portal funnel adapts the corresponding DetourNavMeshQuery.cpp
 algorithm under the same source notice; the MoonBit implementation uses
 explicit budgets and separate surface/step/off-mesh path reconstruction.

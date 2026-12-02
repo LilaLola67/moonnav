@@ -51,6 +51,7 @@
       <div class="stats"><div><span>凸多边形</span><strong id="stat-polygons">—</strong></div><div><span>区域 / 洞</span><strong id="stat-regions">—</strong></div><div><span>可行走面积</span><strong id="stat-area">—</strong></div><div><span>路径长度</span><strong id="stat-length">—</strong></div><div><span>走廊 / 路点</span><strong id="stat-points">—</strong></div></div>
       <div class="viewport"><canvas id="scene" tabindex="0" aria-label="三维导航场景。拖动旋转，滚轮缩放，单击设置选中的路径端点；也可以使用左侧坐标输入。"></canvas><div id="busy" class="busy" hidden><span></span><strong>正在烘焙场景…</strong></div><div class="legend"><span><i style="background:#27aa98"></i>可行走</span><span><i style="background:#edb44c"></i>区域 2</span><span><i style="background:#4269e8"></i>走廊与路径</span><span><i style="background:#ea8745"></i>离网转移</span></div><div class="canvas-hint">拖动旋转 · 滚轮缩放 · 单击选择起点 / 终点</div><div class="axis-badge">Y ↑ &nbsp; 三维场景</div></div>
       <div class="statusbar"><span id="status" role="status" aria-live="polite">正在加载 MoonNav…</span><span id="path-detail">静态场景 · 三维路径</span></div>
+      <p id="mesh-detail" class="mesh-detail">静态场景</p>
     </section>
   </main>
   <input id="data-file" type="file" accept=".json,application/json" hidden><input id="obj-file" type="file" accept=".obj,text/plain" hidden>

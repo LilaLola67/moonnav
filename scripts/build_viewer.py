@@ -9,6 +9,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class ViewerHandler(SimpleHTTPRequestHandler):
+    # Windows registry MIME associations can otherwise override .mjs to a
+    # non-JavaScript media type, which module Workers correctly refuse.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+                      ".js": "text/javascript", ".mjs": "text/javascript",
+                      ".css": "text/css"}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--serve", action="store_true")
@@ -21,7 +29,7 @@ def main():
     shutil.copyfile(source, destination)
     print("Built the MoonBit viewer kernel.", flush=True)
     if args.serve:
-        handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "viewer"))
+        handler = partial(ViewerHandler, directory=str(ROOT / "viewer"))
         server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
         print(f"Viewer: http://127.0.0.1:{args.port}", flush=True)
         try:

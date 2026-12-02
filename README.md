@@ -8,7 +8,7 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 
 ## 当前进度
 
-当前版本为 **0.1.8**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
+当前版本为 **0.1.9**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
 
 `bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。`mesh.encode()` 与 `decode_navmesh()` 保存/加载版本化数据，含跨三个后端互读验证，见[数据格式](docs/DATA_FORMAT.md)。三个最终场景与本地查看器已接入，见[查看器](docs/VIEWER.md)；固定上游对照已通过，见[上游验证](docs/REFERENCE_VALIDATION.md)；规模基准已完成，见[基准报告](docs/BENCHMARKS.md)。
 
@@ -45,15 +45,15 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 | 查询封路与代价配置、优先队列和查询预算 | 已实现 |
 | 三角化 OBJ 导入、网格诊断、连通性查询 | 已实现 |
 | 表面直线检测、走廊内路径简化、单向和双向离网连接 | 已实现 |
-| 体素化、实体跨度合并、低障碍/悬崖/净空过滤、紧凑连接与预算 | 0.1.1 已实现，完整上游对照待完成 |
-| 角色半径侵蚀、距离场、分水岭区域与合并 | 0.1.2 已实现，完整上游对照待完成 |
-| 轮廓、洞与共线简化、凸多边形与部分共享边门户 | 0.1.3 已实现，完整场景验证待完成 |
-| 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，最终场景与上游对照待完成 |
+| 体素化、实体跨度合并、低障碍/悬崖/净空过滤、紧凑连接与预算 | 0.1.1 已实现，固定上游场景已验证 |
+| 角色半径侵蚀、距离场、分水岭区域与合并 | 0.1.2 已实现，固定上游场景已验证 |
+| 轮廓、洞与共线简化、凸多边形与部分共享边门户 | 0.1.3 已实现，完整场景已验证 |
+| 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，最终场景与固定上游对照已验证 |
 | 自有版本化数据读写与三个后端互读 | 0.1.5 已实现，9 组互读通过 |
 | 三个最终应用场景与本地可视化查看器 | 0.1.6 已接入，提供接口自动检查 |
 | 固定上游对照与独立几何检查 | 0.1.7 已通过 20 组场景、27 个查询 |
 | 固定规模构建、查询与峰值内存 | 0.1.8 已测量，见基准报告 |
-| mooncakes.io 发布与消费交付 | 注册表发布暂缓；本地包消费验证准备中 |
+| 本地包与独立消费 | 0.1.9 三个后端通过；注册表发布暂缓 |
 | 动态障碍局部重建、流式瓦片、群体导航 | 后续扩展，不纳入本版本验收 |
 
 ## 环境与运行
@@ -77,7 +77,7 @@ moon run cmd/bake --target wasm-gc
 
 `cmd/voxel` 展示 1.4/2.4 高的房间对 1.8 高角色的净空过滤，以及改用 1.0 高角色后重新构建的结果。
 
-当前通过源码运行；mooncakes.io 包发布尚未进行。计划使用模块名 `LilaLola67/moonnav`。
+当前通过源码或本地打包产物使用，模块名为 `LilaLola67/moonnav`。mooncakes.io 发布暂缓，从注册表安装尚未验收；固定环境、本地包消费和发布后的操作见[安装与交付](docs/DELIVERY.md)。查看器运行 `python3 scripts/build_viewer.py --serve`，再打开 `http://127.0.0.1:8765`。
 
 ## 库接口
 
@@ -102,7 +102,7 @@ let path = mesh.find_path(
 
 将根包导入为 `@nav`，在允许 `raise NavError` 的上下文中运行。原有已知表面导入仍可使用 `build_navmesh` 和 `NavMesh::from_triangles`。这些入口均通过 `NavError` 返回无效输入、错误拓扑、预算和不可达等情况。
 
-扩展入口包括 `import_obj`、`diagnostics`、`find_path_with_options`、`find_path_limited`、`has_surface_line`、`simplify_path` 和 `with_connections`。完整签名见 [公开接口](pkg.generated.mbti)，组合调用见 [场景代码](cmd/scenarios/main.mbt)。查询预算耗尽返回 `BudgetExceeded`；带离网连接的路径不能直接传给表面路径简化器。
+原有 `NavMesh` 表面接口的扩展入口包括 `import_obj`、`diagnostics`、`find_path_with_options`、`find_path_limited`、`has_surface_line`、`simplify_path` 和 `with_connections`。完整签名见 [公开接口](pkg.generated.mbti)，组合调用见 [场景代码](cmd/scenarios/main.mbt)。查询预算耗尽返回 `BudgetExceeded`；带离网连接的路径不能直接传给表面路径简化器。
 
 ### 原有表面导入约定
 
@@ -112,7 +112,7 @@ let path = mesh.find_path(
 - 输入代表已知表面；当前导入器不判断封闭几何体内外，也不从碰撞体生成可行走区域。
 - 坡度判断忽略三角形绕序；顶点焊接使用可配置距离，默认 `0.000001`。
 - 只有完整共享边能够连接两个三角形；接触一个顶点不会建立连接。非流形边和重复三角形会被拒绝。
-- 尚未实现角色半径、头顶净空和跨台阶处理，初始示例中的查询按点代理处理。
+- 此表面入口使用点代理；角色半径、净空和台阶处理由完整 `bake_*` / `PolygonNavMesh` 入口提供。
 - 最近点投影具有显式距离上限；起终点分别投影到最近表面，不会自动寻找其他可达楼层。
 - 坐标范围为 `[-1e9, 1e9]`，输入必须是有限数值。焊接和查询目前使用简单线性扫描，尚未针对大型场景优化。
 
@@ -126,10 +126,17 @@ moon test --target wasm-gc --deny-warn
 moon info
 ```
 
+当前三个后端均通过 122 项测试，另外有 20 组固定上游场景、9 组数据互读、四档 native 基准和独立包消费。逐项证据见[验收对照表](docs/ACCEPTANCE_REPORT.md)。
+
 回归测试覆盖共享边连接、断开表面、叠层楼面、最近点投影、坡度过滤、顶点焊接、错误拓扑和绕洞路径；绕洞用例还对路径段采样，检查路径持续位于可行走表面。CI 配置包含 wasm-gc、JavaScript 和 native 后端的检查、构建、测试及示例运行。
 
 新增测试覆盖连通分量、封路重规划、区域代价、优先队列、预算耗尽、OBJ 错误输入、诊断指标、表面直线检测、路径简化与离网连接方向性。
 
+- [验收对照表](docs/ACCEPTANCE_REPORT.md)
+- [安装与交付](docs/DELIVERY.md)
+- [查看器](docs/VIEWER.md)
+- [固定上游验证](docs/REFERENCE_VALIDATION.md)
+- [规模基准](docs/BENCHMARKS.md)
 - [开发路线](docs/ROADMAP.md)
 - [最终验收边界](docs/ACCEPTANCE.md)
 - [体素高度场与紧凑连接](docs/VOXELIZATION.md)
