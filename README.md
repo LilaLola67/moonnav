@@ -2,15 +2,15 @@
 
 **MoonBit 原生三维导航网格、运行时查询与动态维护工具库。**
 
-MoonNav 面向游戏、三维编辑器和仿真程序，本次作品的目标是导航网格生成、运行时查询、分块动态维护与多角色运动工具库。当前 0.1.9 已提供静态烘焙、多边形路径查询、整场景存档和可视化基础；增强版承诺与当前实现状态分开记录。项目参考 [Recast Navigation / Detour](https://github.com/recastnavigation/recastnavigation) 的功能分层，采用 MoonBit 原生类型、包结构和测试工具组织实现。
+MoonNav 面向游戏、三维编辑器和仿真程序，提供三维场景烘焙与导航查询。当前 0.1.9 已实现静态烘焙、多边形路径查询、整场景存档和可视化。项目参考 [Recast Navigation / Detour](https://github.com/recastnavigation/recastnavigation) 的功能分层，采用 MoonBit 原生类型、包结构和测试工具组织实现。
 
-[验收边界修订 2](docs/ACCEPTANCE.md) 保留原有 A01-A12，并将通用凸面、空间索引、运行时空间查询、分帧搜索/走廊维护、分块加载、三类动态阻挡体局部重建及多角色局部避让列为新增必交 A13-A19。**这七项尚未实现，增强版尚未完成。**上游 ABI/二进制兼容和完整物理控制器继续排除。0.1.9 原边界与基础证据见[修订 1 存档](docs/ACCEPTANCE_V1.md)和[基础验收报告](docs/ACCEPTANCE_REPORT.md)。
+后续开发包括通用凸多边形构建、空间索引、运行时空间查询、分帧搜索与走廊维护、分块加载、动态阻挡体局部重建，以及多角色局部避让。**这些功能尚未实现。**设计与验证方法见[功能设计](docs/FEATURES.md)，进度见[开发路线](docs/ROADMAP.md)。当前版本的能力与测试结果见[静态导航](docs/STATIC_NAVIGATION.md)和[测试结果](docs/TEST_RESULTS.md)。
 
 ## 当前进度
 
 当前版本为 **0.1.9**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
 
-`bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。`mesh.encode()` 与 `decode_navmesh()` 保存/加载版本化数据，含跨三个后端互读验证，见[数据格式](docs/DATA_FORMAT.md)。三个最终场景与本地查看器已接入，见[查看器](docs/VIEWER.md)；固定上游对照已通过，见[上游验证](docs/REFERENCE_VALIDATION.md)；规模基准已完成，见[基准报告](docs/BENCHMARKS.md)。
+`bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。`mesh.encode()` 与 `decode_navmesh()` 保存/加载版本化数据，含跨三个后端互读验证，见[数据格式](docs/DATA_FORMAT.md)。三个应用场景与本地查看器已接入，见[查看器](docs/VIEWER.md)；固定上游对照已通过，见[上游验证](docs/REFERENCE_VALIDATION.md)；规模基准已完成，见[基准报告](docs/BENCHMARKS.md)。
 
 静态场景体素化入口：
 
@@ -48,19 +48,19 @@ MoonNav 面向游戏、三维编辑器和仿真程序，本次作品的目标是
 | 体素化、实体跨度合并、低障碍/悬崖/净空过滤、紧凑连接与预算 | 0.1.1 已实现，固定上游场景已验证 |
 | 角色半径侵蚀、距离场、分水岭区域与合并 | 0.1.2 已实现，固定上游场景已验证 |
 | 轮廓、洞与共线简化、凸多边形与部分共享边门户 | 0.1.3 已实现，完整场景已验证 |
-| 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，最终场景与固定上游对照已验证 |
+| 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，应用场景与固定上游对照已验证 |
 | 自有版本化数据读写与三个后端互读 | 0.1.5 已实现，9 组互读通过 |
-| 三个最终应用场景与本地可视化查看器 | 0.1.6 已接入，提供接口自动检查 |
+| 三个应用场景与本地可视化查看器 | 0.1.6 已接入，提供接口自动检查 |
 | 固定上游对照与独立几何检查 | 0.1.7 已通过 20 组场景、27 个查询 |
 | 固定规模构建、查询与峰值内存 | 0.1.8 已测量，见基准报告 |
 | 本地包与独立消费 | 0.1.9 三个后端通过；注册表发布暂缓 |
-| A13 通用轮廓三角化、凸合并与误差受限简化 | 新增必交，尚未实现 |
-| A14 BVH 或等效空间索引及固定性能收益 | 新增必交，尚未实现 |
-| A15 烘焙网格的射线、贴面移动、墙距、范围及随机点 | 新增必交，尚未实现 |
-| A16 分帧搜索、取消/失效与走廊维护 | 新增必交，尚未实现 |
-| A17 分块构建、跨块查询、加载/卸载与分块存档 | 新增必交，尚未实现 |
-| A18 圆柱/盒状动态阻挡及局部重建 | 新增必交，尚未实现 |
-| A19 多角色跟随、局部避让与有界重规划 | 新增必交，尚未实现 |
+| A13 通用轮廓三角化、凸合并与误差受限简化 | 计划中，尚未实现 |
+| A14 BVH 或等效空间索引及固定性能收益 | 计划中，尚未实现 |
+| A15 烘焙网格的射线、贴面移动、墙距、范围及随机点 | 计划中，尚未实现 |
+| A16 分帧搜索、取消/失效与走廊维护 | 计划中，尚未实现 |
+| A17 分块构建、跨块查询、加载/卸载与分块存档 | 计划中，尚未实现 |
+| A18 圆柱/盒状动态阻挡及局部重建 | 计划中，尚未实现 |
+| A19 多角色跟随、局部避让与有界重规划 | 计划中，尚未实现 |
 
 ## 环境与运行
 
@@ -83,7 +83,7 @@ moon run cmd/bake --target wasm-gc
 
 `cmd/voxel` 展示 1.4/2.4 高的房间对 1.8 高角色的净空过滤，以及改用 1.0 高角色后重新构建的结果。
 
-当前通过源码或本地打包产物使用，模块名为 `LilaLola67/moonnav`。mooncakes.io 发布暂缓，从注册表安装尚未验收；固定环境、本地包消费和发布后的操作见[安装与交付](docs/DELIVERY.md)。查看器运行 `python3 scripts/build_viewer.py --serve`，再打开 `http://127.0.0.1:8765`。
+当前通过源码或本地打包产物使用，模块名为 `LilaLola67/moonnav`。mooncakes.io 发布暂缓，从注册表安装尚未验证；固定环境、本地包消费和发布后的操作见[安装指南](docs/INSTALLATION.md)。查看器运行 `python3 scripts/build_viewer.py --serve`，再打开 `http://127.0.0.1:8765`。
 
 ## 库接口
 
@@ -132,19 +132,19 @@ moon test --target wasm-gc --deny-warn
 moon info
 ```
 
-当前三个后端均通过 122 项测试，另外有 20 组固定上游场景、9 组数据互读、四档 native 基准和独立包消费。逐项证据见[验收对照表](docs/ACCEPTANCE_REPORT.md)。
+当前三个后端均通过 122 项测试，另外有 20 组固定上游场景、9 组数据互读、四档 native 基准和独立包消费。逐项证据见[测试结果](docs/TEST_RESULTS.md)。
 
 回归测试覆盖共享边连接、断开表面、叠层楼面、最近点投影、坡度过滤、顶点焊接、错误拓扑和绕洞路径；绕洞用例还对路径段采样，检查路径持续位于可行走表面。CI 配置包含 wasm-gc、JavaScript 和 native 后端的检查、构建、测试及示例运行。
 
 新增测试覆盖连通分量、封路重规划、区域代价、优先队列、预算耗尽、OBJ 错误输入、诊断指标、表面直线检测、路径简化与离网连接方向性。
 
-- [验收对照表](docs/ACCEPTANCE_REPORT.md)
-- [安装与交付](docs/DELIVERY.md)
+- [测试结果](docs/TEST_RESULTS.md)
+- [安装指南](docs/INSTALLATION.md)
 - [查看器](docs/VIEWER.md)
 - [固定上游验证](docs/REFERENCE_VALIDATION.md)
 - [规模基准](docs/BENCHMARKS.md)
 - [开发路线](docs/ROADMAP.md)
-- [最终验收边界](docs/ACCEPTANCE.md)
+- [功能设计](docs/FEATURES.md)
 - [体素高度场与紧凑连接](docs/VOXELIZATION.md)
 - [验证策略](docs/VALIDATION.md)
 - [参考与许可说明](docs/REFERENCES.md)

@@ -7,7 +7,7 @@
 - 原项目许可证：zlib，原文保留于 `licenses/recastnavigation.txt`。
 - MoonNav 许可证：Apache-2.0。
 
-MoonNav 首个参赛版本参考上游的静态导航网格生成和运行时查询，具体范围见 [ACCEPTANCE.md](ACCEPTANCE.md)。对照基线固定为 [v1.6.0 提交](https://github.com/recastnavigation/recastnavigation/tree/6dc1667f580357e8a2154c28b7867bea7e8ad3a7) `6dc1667f580357e8a2154c28b7867bea7e8ad3a7`。瓦片流式加载、动态局部重建和群体导航不在本版本范围。
+MoonNav 参考上游的静态导航网格生成和运行时查询；当前流程见 [STATIC_NAVIGATION.md](STATIC_NAVIGATION.md)，后续功能见 [FEATURES.md](FEATURES.md)。对照基线固定为 [v1.6.0 提交](https://github.com/recastnavigation/recastnavigation/tree/6dc1667f580357e8a2154c28b7867bea7e8ad3a7) `6dc1667f580357e8a2154c28b7867bea7e8ad3a7`。0.1.9 尚未实现分块加载、动态局部重建和多角色运动。
 
 MoonNav 的烘焙与多边形查询在 MoonBit 中实现，包含 A*、门户漏斗与细节高度恢复。原有三角表面查询仍使用独立的中心图与共享边中点。运行时不链接上游 C++，不提供上游二进制格式兼容。
 

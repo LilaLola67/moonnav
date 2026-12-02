@@ -64,6 +64,6 @@ moon run cmd/voxel --target wasm-gc
 
 算法参考 Recast v1.6.0 的栅格化、实体跨度合并、过滤和紧凑高度场流程，属于修改后的 MoonBit 实现，原始来源与许可见 [REFERENCES.md](REFERENCES.md)、[NOTICE](../NOTICE) 和 [源文件许可](../licenses/recast-source.txt)。
 
-当前与上游存在已知约定差异：水平格数向上取整、合并顶面的确定性记录、净空相等边界及不受上游位域限制的邻接数组。0.1.7 已完成固定场景的上游对照，结果及差异见 [上游验证](REFERENCE_VALIDATION.md)；不能据此宣称全部 Recast 功能或数值等价。最终验收仍按 [ACCEPTANCE.md](ACCEPTANCE.md) 执行。
+当前与上游存在已知约定差异：水平格数向上取整、合并顶面的确定性记录、净空相等边界及不受上游位域限制的邻接数组。0.1.7 已完成固定场景的上游对照，结果及差异见 [上游验证](REFERENCE_VALIDATION.md)；不能据此宣称全部 Recast 功能或数值等价。验证方法见 [FEATURES.md](FEATURES.md) 执行。
 
-`build_regions` 和 `build_mesh` 可继续处理紧凑场；完整 `bake_*` 入口接入区域、凸面、源细节和路径查询。体素中间示例与最终 `cmd/scenarios` 场景各有独立断言，见 [验收对照表](ACCEPTANCE_REPORT.md)。
+`build_regions` 和 `build_mesh` 可继续处理紧凑场；完整 `bake_*` 入口接入区域、凸面、源细节和路径查询。体素中间示例与最终 `cmd/scenarios` 场景各有独立断言，见 [测试结果](TEST_RESULTS.md)。

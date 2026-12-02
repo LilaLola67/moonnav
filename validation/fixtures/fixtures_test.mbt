@@ -1,5 +1,5 @@
 ///|
-test "fixed geometric acceptance fixtures preserve expected reachability" {
+test "fixed geometric regression fixtures preserve expected reachability" {
   for fixture in @fixtures.all() {
     let mesh = @nav.bake_triangles(
       fixture.geometry,
