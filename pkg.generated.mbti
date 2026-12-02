@@ -41,6 +41,8 @@ pub fn distance(Vec3, Vec3) -> Double
 
 pub fn import_obj(String, BuildConfig) -> NavMesh raise NavError
 
+pub fn read_scene_obj(String) -> SceneGeometry raise NavError
+
 pub fn squared_distance(Vec3, Vec3) -> Double
 
 pub fn triangle(Vec3, Vec3, Vec3) -> Triangle
@@ -128,7 +130,7 @@ pub(all) struct DetailConfig {
   max_work : Int32
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MeshBounds {
   min : Vec3
   max : Vec3
@@ -173,7 +175,7 @@ pub fn NavMesh::triangle_count(Self) -> Int32
 pub fn NavMesh::triangles(Self) -> Array[Triangle]
 pub fn NavMesh::with_connections(Self, Array[OffMeshConnection]) -> Self raise NavError
 
-#derive(@debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct NavPath {
   polygon_indices : Array[Int32]
   points : Array[Vec3]
@@ -214,6 +216,19 @@ pub(all) struct PolyConfig {
   max_work : Int32
 }
 
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct PolygonDiagnostics {
+  polygons : Int32
+  regions : Int32
+  contours : Int32
+  holes : Int32
+  detail_triangles : Int32
+  directed_portals : Int32
+  walkable_spans : Int32
+  surface_area : Double
+  bounds : MeshBounds?
+}
+
 #derive(@debug.Debug)
 pub struct PolygonNavMesh {
   // private fields
@@ -222,6 +237,7 @@ pub fn PolygonNavMesh::bake_config(Self) -> BakeConfig?
 pub fn PolygonNavMesh::config(Self) -> PolyConfig
 pub fn PolygonNavMesh::contours(Self) -> Array[NavContour]
 pub fn PolygonNavMesh::detail_triangles(Self, Int32) -> Array[Triangle] raise NavError
+pub fn PolygonNavMesh::diagnostics(Self) -> PolygonDiagnostics
 pub fn PolygonNavMesh::encode(Self) -> String raise NavError
 pub fn PolygonNavMesh::encode_with_limits(Self, DataLimits) -> String raise NavError
 pub fn PolygonNavMesh::find_path(Self, Vec3, Vec3, Double) -> NavPath raise NavError
@@ -285,6 +301,12 @@ pub(all) struct RegionStats {
   eroded_spans : Int32
   removed_island_spans : Int32
   regions : Int32
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct SceneGeometry {
+  vertices : Array[Vec3]
+  indices : Array[Int32]
 }
 
 #derive(@debug.Debug)

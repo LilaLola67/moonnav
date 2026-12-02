@@ -1,5 +1,6 @@
 import {
   "LilaLola67/moonnav" @nav,
+  "LilaLola67/moonnav/examples/scenes",
 }
 
 pkgtype(kind: "executable")

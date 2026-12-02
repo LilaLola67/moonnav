@@ -1,5 +1,5 @@
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson)
 pub(all) struct MeshBounds {
   min : Vec3
   max : Vec3

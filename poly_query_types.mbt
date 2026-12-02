@@ -28,7 +28,7 @@ pub fn default_polygon_query_options() -> PolygonQueryOptions {
 }
 
 ///|
-#derive(Debug)
+#derive(Debug, @json.ToJson)
 pub(all) struct NavPath {
   polygon_indices : Array[Int32]
   points : Array[Vec3]

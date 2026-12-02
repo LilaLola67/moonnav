@@ -8,9 +8,9 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 
 ## 当前进度
 
-当前版本为 **0.1.5**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
+当前版本为 **0.1.6**，版本编号按 `0.1.1 -> 0.1.2 -> ... -> 0.1.9 -> 0.2.0` 递增，记录见 [CHANGELOG](CHANGELOG.md)。
 
-`bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。`mesh.encode()` 与 `decode_navmesh()` 保存/加载版本化数据，含跨三个后端互读验证，见[数据格式](docs/DATA_FORMAT.md)。可视化和最终验收对照仍在开发。
+`bake_navmesh`、`bake_triangles` 和 `bake_obj` 已接通完整静态烘焙、源几何细节高度、多边形 A*、漏斗及三维路径恢复。完整入口和查询参数见[烘焙与查询指南](docs/BAKING_AND_QUERIES.md)，可运行 `moon run cmd/bake --target wasm-gc`。`mesh.encode()` 与 `decode_navmesh()` 保存/加载版本化数据，含跨三个后端互读验证，见[数据格式](docs/DATA_FORMAT.md)。三个最终场景与本地查看器已接入，见[查看器](docs/VIEWER.md)；上游对照与规模基准仍在开发。
 
 静态场景体素化入口：
 
@@ -21,7 +21,7 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
   -> 紧凑高度场与台阶约束连接
 ```
 
-使用 `voxelize`、`VoxelHeightfield::from_triangles` 或 `voxelize_obj` 构建，再调用 `compact()` 检查开放跨度和邻接。`compact.build_regions(config, areas)` 执行半径侵蚀、距离场、分水岭与小区域合并；见[区域指南](docs/REGIONS.md)。`regions.build_mesh(config)` 继续生成带洞轮廓、凸多边形和门户；见[多边形指南](docs/POLYGONS.md)。源几何细节与多边形查询仍待接入。体素参数、预算和精度约定见[体素化指南](docs/VOXELIZATION.md)。
+使用 `voxelize`、`VoxelHeightfield::from_triangles` 或 `voxelize_obj` 构建，再调用 `compact()` 检查开放跨度和邻接。`compact.build_regions(config, areas)` 执行半径侵蚀、距离场、分水岭与小区域合并；见[区域指南](docs/REGIONS.md)。`regions.build_mesh(config)` 继续生成带洞轮廓、凸多边形和门户；见[多边形指南](docs/POLYGONS.md)。完整烘焙入口进一步接入源几何细节与多边形查询。体素参数、预算和精度约定见[体素化指南](docs/VOXELIZATION.md)。
 
 当前已经实现一条可运行的基础流程：
 
@@ -50,7 +50,8 @@ MoonNav 面向游戏、三维编辑器和仿真程序，首个参赛版本交付
 | 轮廓、洞与共线简化、凸多边形与部分共享边门户 | 0.1.3 已实现，完整场景验证待完成 |
 | 源几何细节网格、多边形 A*、漏斗与表面高度恢复 | 0.1.4 已实现，最终场景与上游对照待完成 |
 | 自有版本化数据读写与三个后端互读 | 0.1.5 已实现，9 组互读通过 |
-| 可视化查看器、上游对照与包发布 | 查看器/对照待完成；注册表发布暂缓 |
+| 三个最终应用场景与本地可视化查看器 | 0.1.6 已接入，提供接口自动检查 |
+| 上游对照、规模基准与包发布 | 对照/基准待完成；注册表发布暂缓 |
 | 动态障碍局部重建、流式瓦片、群体导航 | 后续扩展，不纳入本版本验收 |
 
 ## 环境与运行

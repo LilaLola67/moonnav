@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "LilaLola67/moonnav/examples/scenes"
+
+import {
+  "LilaLola67/moonnav",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn build(Scene, @moonnav.BakeConfig) -> @moonnav.PolygonNavMesh raise @moonnav.NavError
+
+pub fn default_config() -> @moonnav.BakeConfig
+
+pub fn obj_triangles(String) -> Array[@moonnav.Triangle] raise @moonnav.NavError
+
+pub fn scene(String) -> Scene raise @moonnav.NavError
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Scene {
+  name : String
+  triangles : Array[@moonnav.Triangle]
+  obj : String?
+  areas : Array[@moonnav.AreaBox]
+  connections : Array[@moonnav.OffMeshConnection]
+  start : @moonnav.Vec3
+  goal : @moonnav.Vec3
+}
+
+// Type aliases
+
+// Traits
