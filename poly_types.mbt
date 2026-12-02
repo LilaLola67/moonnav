@@ -1,5 +1,5 @@
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct PolyConfig {
   contour_max_error : Double
   max_vertices_per_polygon : Int32
@@ -18,7 +18,7 @@ pub fn default_poly_config() -> PolyConfig {
 }
 
 ///|
-#derive(Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct NavContour {
   vertices : Array[Vec3]
   region : Int32
@@ -27,7 +27,7 @@ pub(all) struct NavContour {
 }
 
 ///|
-#derive(Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct NavPolygon {
   vertices : Array[Vec3]
   region : Int32
@@ -36,7 +36,7 @@ pub(all) struct NavPolygon {
 }
 
 ///|
-#derive(Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 priv struct PolyPortal {
   to : Int32
   a : Vec3

@@ -38,3 +38,13 @@ jobs:
         run: moon run cmd/voxel --target ${{ matrix.target }}
       - name: Run baked navigation example
         run: moon run cmd/bake --target ${{ matrix.target }}
+
+  codec-exchange:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hustcer/setup-moonbit@v1
+        with:
+          version: latest
+      - name: Cross-backend navigation data exchange
+        run: python3 scripts/check_codec_backends.py

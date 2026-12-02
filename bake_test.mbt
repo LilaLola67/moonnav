@@ -265,3 +265,40 @@ test "funnel crosses a zigzag corridor in order without cutting outside the bake
     }
   }
 }
+
+///|
+test "promoted low obstacles keep their physical top instead of sampling the floor below" {
+  let geometry = region_floor(0, 0, 8, 8, 0)
+  for t in region_floor(0, 0, 8, 8, 0.2) {
+    geometry.push(@moonnav.triangle(t.a, t.c, t.b))
+  }
+  let mesh = @moonnav.bake_triangles(geometry, bake_config(), [])
+  let path = mesh.find_path(v(2, 0.2, 2), v(6, 0.2, 6), 0.01)
+  for p in path.points {
+    assert_true((p.y - 0.2).abs() < 1.0e-7)
+  }
+  assert_true(fails(() => mesh.find_path(v(2, 0, 2), v(6, 0, 6), 0.01)))
+  let downward = region_floor(0, 0, 8, 8, 0.2).map(t => {
+    @moonnav.triangle(t.a, t.c, t.b)
+  })
+  assert_eq(
+    @moonnav.bake_triangles(downward, bake_config(), []).polygon_count(),
+    0,
+  )
+}
+
+///|
+test "low steep obstacle promotion does not lower the path into occupied geometry" {
+  let geometry = region_floor(0, 0, 8, 8, 0)
+  geometry.push(@moonnav.triangle(v(0, 0, 0), v(0, 0, 8), v(8, 0.2, 8)))
+  geometry.push(@moonnav.triangle(v(0, 0, 0), v(8, 0.2, 8), v(8, 0.2, 0)))
+  let config = {
+    ..bake_config(),
+    voxel: { ..bake_config().voxel, max_slope_degrees: 0, },
+  }
+  let mesh = @moonnav.bake_triangles(geometry, config, [])
+  let path = mesh.find_path(v(2, 0.05, 4), v(6, 0.15, 4), 0.01)
+  for p in path.points {
+    assert_true(p.y >= p.x * 0.025 - 1.0e-7)
+  }
+}

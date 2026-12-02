@@ -1,6 +1,6 @@
 ///|
 /// A point in a right-handed, Y-up world.
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct Vec3 {
   x : Double
   y : Double
@@ -13,7 +13,7 @@ pub fn vec3(x : Double, y : Double, z : Double) -> Vec3 {
 }
 
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct Triangle {
   a : Vec3
   b : Vec3

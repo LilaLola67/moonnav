@@ -1,5 +1,5 @@
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct DetailConfig {
   sample_distance : Double
   max_error : Double
@@ -18,7 +18,7 @@ pub fn default_detail_config() -> DetailConfig {
 }
 
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct BakeConfig {
   voxel : VoxelConfig
   regions : RegionConfig
@@ -37,7 +37,16 @@ pub fn default_bake_config() -> BakeConfig {
 }
 
 ///|
-#derive(Eq, Debug)
+fn detail_height_margin(grid : VoxelGridInfo, max_slope : Double) -> Double {
+  grid.climb_voxels.to_double() * grid.cell_height +
+  2 * grid.cell_height +
+  1.4142135623730951 *
+  grid.cell_size *
+  @math.tan(max_slope * 3.141592653589793 / 180)
+}
+
+///|
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct AreaBox {
   min : Vec3
   max : Vec3

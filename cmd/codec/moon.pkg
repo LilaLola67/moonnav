@@ -1,0 +1,6 @@
+import {
+  "LilaLola67/moonnav" @nav,
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "targets": [
+    "wasm-gc",
+    "js",
+    "native"
+  ],
+  "exchanges": [
+    {
+      "producer": "wasm-gc",
+      "consumer": "wasm-gc",
+      "passed": true
+    },
+    {
+      "producer": "wasm-gc",
+      "consumer": "js",
+      "passed": true
+    },
+    {
+      "producer": "wasm-gc",
+      "consumer": "native",
+      "passed": true
+    },
+    {
+      "producer": "js",
+      "consumer": "wasm-gc",
+      "passed": true
+    },
+    {
+      "producer": "js",
+      "consumer": "js",
+      "passed": true
+    },
+    {
+      "producer": "js",
+      "consumer": "native",
+      "passed": true
+    },
+    {
+      "producer": "native",
+      "consumer": "wasm-gc",
+      "passed": true
+    },
+    {
+      "producer": "native",
+      "consumer": "js",
+      "passed": true
+    },
+    {
+      "producer": "native",
+      "consumer": "native",
+      "passed": true
+    }
+  ],
+  "semantic_sha256": "413863520e9e946c49930fc7b04363302a3f85b220a895fda3f0726d09275c73",
+  "checks": [
+    "full data equality",
+    "directed transfer",
+    "reverse rejection",
+    "area filtering"
+  ]
+}

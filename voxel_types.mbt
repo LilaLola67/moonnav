@@ -1,6 +1,6 @@
 ///|
 /// Static-scene voxel settings. Sizes use world units; limits apply per call.
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct VoxelConfig {
   cell_size : Double
   cell_height : Double
@@ -30,7 +30,7 @@ pub fn default_voxel_config() -> VoxelConfig {
 
 ///|
 /// Integer heights are relative to origin.y, in cell_height units.
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct VoxelGridInfo {
   origin : Vec3
   width : Int32
@@ -80,7 +80,7 @@ pub struct VoxelHeightfield {
 
 ///|
 /// An open interval above a surviving solid top. ceiling=65535 means open sky.
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct CompactSpan {
   x : Int32
   z : Int32

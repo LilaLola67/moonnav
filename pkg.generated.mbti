@@ -3,6 +3,7 @@ package "LilaLola67/moonnav"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -14,9 +15,15 @@ pub fn bake_triangles(Array[Triangle], BakeConfig, Array[AreaBox]) -> PolygonNav
 
 pub fn build_navmesh(Array[Vec3], Array[Int32], BuildConfig) -> NavMesh raise NavError
 
+pub fn decode_navmesh(String) -> PolygonNavMesh raise NavError
+
+pub fn decode_navmesh_with_limits(String, DataLimits) -> PolygonNavMesh raise NavError
+
 pub fn default_bake_config() -> BakeConfig
 
 pub fn default_config() -> BuildConfig
+
+pub fn default_data_limits() -> DataLimits
 
 pub fn default_detail_config() -> DetailConfig
 
@@ -55,14 +62,14 @@ pub(all) suberror NavError {
 }
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AreaBox {
   min : Vec3
   max : Vec3
   area : Int32
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BakeConfig {
   voxel : VoxelConfig
   regions : RegionConfig
@@ -94,7 +101,7 @@ pub fn CompactHeightfield::neighbor_indices(Self, Int32) -> Array[Int32] raise N
 pub fn CompactHeightfield::span_count(Self) -> Int32
 pub fn CompactHeightfield::spans(Self) -> Array[CompactSpan]
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CompactSpan {
   x : Int32
   z : Int32
@@ -103,6 +110,17 @@ pub(all) struct CompactSpan {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct DataLimits {
+  max_code_units : Int32
+  max_spans : Int32
+  max_polygons : Int32
+  max_detail_triangles : Int32
+  max_contours : Int32
+  max_links : Int32
+  max_work : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DetailConfig {
   sample_distance : Double
   max_error : Double
@@ -126,7 +144,7 @@ pub(all) struct MeshDiagnostics {
   triangles : Int32
 }
 
-#derive(@debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NavContour {
   vertices : Array[Vec3]
   region : Int32
@@ -165,7 +183,7 @@ pub(all) struct NavPath {
   search_cost : Double
 }
 
-#derive(@debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NavPolygon {
   vertices : Array[Vec3]
   region : Int32
@@ -188,7 +206,7 @@ pub(all) struct OffMeshConnection {
   bidirectional : Bool
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PolyConfig {
   contour_max_error : Double
   max_vertices_per_polygon : Int32
@@ -204,6 +222,8 @@ pub fn PolygonNavMesh::bake_config(Self) -> BakeConfig?
 pub fn PolygonNavMesh::config(Self) -> PolyConfig
 pub fn PolygonNavMesh::contours(Self) -> Array[NavContour]
 pub fn PolygonNavMesh::detail_triangles(Self, Int32) -> Array[Triangle] raise NavError
+pub fn PolygonNavMesh::encode(Self) -> String raise NavError
+pub fn PolygonNavMesh::encode_with_limits(Self, DataLimits) -> String raise NavError
 pub fn PolygonNavMesh::find_path(Self, Vec3, Vec3, Double) -> NavPath raise NavError
 pub fn PolygonNavMesh::find_path_with_options(Self, Vec3, Vec3, Double, PolygonQueryOptions) -> NavPath raise NavError
 pub fn PolygonNavMesh::info(Self) -> VoxelGridInfo
@@ -236,7 +256,7 @@ pub(all) struct QueryOptions {
   traversal_costs : Array[Double]
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RegionConfig {
   agent_radius : Double
   min_region_area : Int32
@@ -259,7 +279,7 @@ pub fn RegionField::region_ids(Self) -> Array[Int32]
 pub fn RegionField::spans(Self) -> Array[CompactSpan]
 pub fn RegionField::stats(Self) -> RegionStats
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RegionStats {
   input_spans : Int32
   eroded_spans : Int32
@@ -275,21 +295,21 @@ pub(all) struct SurfacePath {
   off_mesh_segments : Array[Int32]
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Triangle {
   a : Vec3
   b : Vec3
   c : Vec3
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Vec3 {
   x : Double
   y : Double
   z : Double
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct VoxelConfig {
   cell_size : Double
   cell_height : Double
@@ -302,7 +322,7 @@ pub(all) struct VoxelConfig {
   max_work : Int32
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct VoxelGridInfo {
   origin : Vec3
   width : Int32

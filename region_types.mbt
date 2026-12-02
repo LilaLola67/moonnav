@@ -1,5 +1,5 @@
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct RegionConfig {
   agent_radius : Double
   min_region_area : Int32
@@ -20,7 +20,7 @@ pub fn default_region_config() -> RegionConfig {
 }
 
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Debug, @json.ToJson, @json.FromJson)
 pub(all) struct RegionStats {
   input_spans : Int32
   eroded_spans : Int32

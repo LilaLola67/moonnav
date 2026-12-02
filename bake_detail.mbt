@@ -2,14 +2,13 @@
 fn source_height(
   triangles : Array[Triangle],
   candidates : Array[Int32],
-  base : Int32,
+  floor : Double,
   point : Vec3,
   budget : VoxelBudget,
   limit : Int32,
 ) -> Vec3 raise NavError {
-  let expected = detail_height(triangles[base], point)
-  let mut best = expected
-  let mut difference = 1.0e300
+  let mut best = vec3(point.x, floor, point.z)
+  let mut found = false
   for i in candidates {
     voxel_charge(budget, limit)
     let t = triangles[i]
@@ -18,46 +17,56 @@ fn source_height(
       continue
     }
     let candidate = detail_height(t, point)
-    let d = (candidate.y - expected.y).abs()
-    if d < difference {
-      difference = d
+    if candidate.y <= floor + 1.0e-8 && (!found || candidate.y > best.y) {
       best = candidate
+      found = true
     }
   }
   best
 }
 
 ///|
-fn source_base(
+fn source_candidates(
   triangles : Array[Triangle],
   candidates : Array[Int32],
-  center : Vec3,
+  corner : Vec3,
+  grid : VoxelGridInfo,
+  height_margin : Double,
   budget : VoxelBudget,
   limit : Int32,
-) -> Int32 raise NavError {
-  let mut best = -1
-  let mut score = 1.0e300
+) -> Array[Int32] raise NavError {
+  let result : Array[Int32] = []
   for i in candidates {
     voxel_charge(budget, limit)
     let t = triangles[i]
-    let flat = triangle(
-      vec3(t.a.x, 0, t.a.z),
-      vec3(t.b.x, 0, t.b.z),
-      vec3(t.c.x, 0, t.c.z),
+    let clipped = voxel_clip(
+      voxel_clip(
+        voxel_clip(
+          voxel_clip([t.a, t.b, t.c], 0, corner.x, true),
+          0,
+          corner.x + grid.cell_size,
+          false,
+        ),
+        1,
+        corner.z,
+        true,
+      ),
+      1,
+      corner.z + grid.cell_size,
+      false,
     )
-    let nearest = closest_point(flat, vec3(center.x, 0, center.z))
-    let height = detail_height(t, nearest)
-    let d = (height.y - center.y).abs() +
-      4 * distance(nearest, vec3(center.x, 0, center.z))
-    if d < score {
-      best = i
-      score = d
+    if clipped.is_empty() {
+      continue
+    }
+    let mut top = clipped[0].y
+    for p in clipped {
+      top = @cmp.maximum(top, p.y)
+    }
+    if top <= corner.y + 1.0e-8 && top >= corner.y - height_margin - 1.0e-8 {
+      result.push(i)
     }
   }
-  guard best >= 0 else {
-    raise InvalidMesh("No walkable source geometry for detail cell")
-  }
-  best
+  result
 }
 
 ///|
@@ -65,6 +74,7 @@ fn detail_cell(
   triangles : Array[Triangle],
   candidates : Array[Int32],
   grid : VoxelGridInfo,
+  height_margin : Double,
   span : CompactSpan,
   config : DetailConfig,
   initial_parts : Int32,
@@ -72,12 +82,16 @@ fn detail_cell(
   budget : VoxelBudget,
 ) -> Array[Triangle] raise NavError {
   let corner = grid_point(grid, span.x, span.z, span.floor)
-  let center = vec3(
-    corner.x + grid.cell_size / 2,
-    corner.y,
-    corner.z + grid.cell_size / 2,
+  let eligible = source_candidates(
+    triangles,
+    candidates,
+    corner,
+    grid,
+    height_margin,
+    budget,
+    config.max_work,
   )
-  let base = source_base(triangles, candidates, center, budget, config.max_work)
+  let base = corner.y
   let mut parts = initial_parts
   while true {
     guard parts * parts * 2 <= available else { raise BudgetExceeded }
@@ -93,7 +107,7 @@ fn detail_cell(
         )
         let a = source_height(
           triangles,
-          candidates,
+          eligible,
           base,
           p,
           budget,
@@ -101,7 +115,7 @@ fn detail_cell(
         )
         let b = source_height(
           triangles,
-          candidates,
+          eligible,
           base,
           vec3(p.x, 0, p.z + step),
           budget,
@@ -109,7 +123,7 @@ fn detail_cell(
         )
         let c = source_height(
           triangles,
-          candidates,
+          eligible,
           base,
           vec3(p.x + step, 0, p.z + step),
           budget,
@@ -117,7 +131,7 @@ fn detail_cell(
         )
         let d = source_height(
           triangles,
-          candidates,
+          eligible,
           base,
           vec3(p.x + step, 0, p.z),
           budget,
@@ -125,6 +139,13 @@ fn detail_cell(
         )
         let first = triangle(a, b, c)
         let second = triangle(a, c, d)
+        for point in [a, b, c, d] {
+          guard data_point(point, grid) else {
+            raise InvalidMesh(
+              "Source detail extrapolation exceeds supported coordinates",
+            )
+          }
+        }
         for t in [first, second] {
           let samples = [
             centroid(t),
@@ -135,7 +156,7 @@ fn detail_cell(
           for sample in samples {
             let source = source_height(
               triangles,
-              candidates,
+              eligible,
               base,
               sample,
               budget,
@@ -169,11 +190,11 @@ fn PolygonNavMesh::sample_details(
   max_slope : Double,
 ) -> PolygonNavMesh raise NavError {
   let grid = self.info()
+  let height_margin = detail_height_margin(grid, max_slope)
   let initial_parts = validate_detail_config(config, grid)
   let budget : VoxelBudget = { work: 0, spans: 0, }
   let triangles : Array[Triangle] = []
   let bins : Map[Int32, Array[Int32]] = Map([])
-  let slope_cos = @math.cos(max_slope * 3.141592653589793 / 180)
   for offset = 0; offset < indices.length(); offset = offset + 3 {
     voxel_charge(budget, config.max_work)
     let t = triangle(
@@ -183,7 +204,7 @@ fn PolygonNavMesh::sample_details(
     )
     let normal = cross(sub(t.b, t.a), sub(t.c, t.a))
     let squared = dot(normal, normal)
-    if squared == 0 || normal.y <= 0 || normal.y / squared.sqrt() < slope_cos {
+    if squared == 0 || normal.y == 0 {
       continue
     }
     let index = triangles.length()
@@ -258,6 +279,7 @@ fn PolygonNavMesh::sample_details(
         triangles,
         candidates,
         grid,
+        height_margin,
         span,
         config,
         initial_parts,
